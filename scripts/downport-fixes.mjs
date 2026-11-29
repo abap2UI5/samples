@@ -3,11 +3,6 @@
  * downport-fixes — the text rewrites the downport makes after
  * `abaplint --fix`, in node instead of `sed -i`.
  *
- *   node scripts/downport-fixes.mjs syfixes <dir>    (npm run syfixes)
- *       every *.abap under <dir>: ` RAISE EXCEPTION TYPE
- *       cx_sy_itab_line_not_found` becomes ` ASSERT 1 = 0` - the downport
- *       writes the raise for a failed table expression, and the exception
- *       class is not there to raise on 7.02
  *   node scripts/downport-fixes.mjs strip-ws <dir>
  *       every *.abap under <dir>: whitespace at the end of a line removed
  *   node scripts/downport-fixes.mjs pathfix <file>   (npm run abaplintpathfix)
@@ -29,7 +24,7 @@ import fs from 'fs';
 import path from 'path';
 
 const usage = () => {
-  console.error('usage: node scripts/downport-fixes.mjs syfixes|strip-ws <dir>');
+  console.error('usage: node scripts/downport-fixes.mjs strip-ws <dir>');
   console.error('       node scripts/downport-fixes.mjs pathfix <file>');
   process.exit(2);
 };
@@ -50,13 +45,11 @@ const rewrite = (file, fix) => {
   if (after !== before) fs.writeFileSync(file, after, 'latin1');
 };
 
-const SYFIX = / RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/g;
 // [[:space:]] of the C locale minus the newline that ends the line: space,
 // \t, \v, \f, \r (byte for byte - the file is read as latin1)
 const TRAILING_WS = /[ \t\v\f\r]+$/;
 
 const FIXES = {
-  syfixes: (text) => text.replace(SYFIX, ' ASSERT 1 = 0'),
   'strip-ws': (text) => text.split('\n').map((line) => line.replace(TRAILING_WS, '')).join('\n'),
   pathfix: (text) => text.split('"/../../src/').join('"/src/'),
 };

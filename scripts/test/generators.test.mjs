@@ -129,23 +129,25 @@ test('catalog-block: anything else in get_catalog( ) is refused rather than over
 
 /* ------------------------------------------------ downport-fixes.mjs */
 
-/* `npm run syfixes` was `find . … -exec sed -i -e …`, which BSD and macOS
- * sed read differently (the argument after -i is a backup suffix there, so
- * every source got a `<file>-e` copy). The node version has to do what GNU
- * sed did: every *.abap under the folder, per line, nothing else touched. */
-test('downport-fixes: syfixes rewrites the raise in every *.abap, and nothing else', () => {
+/* The downport's text rewrites were `find . … -exec sed -i -e …`, which BSD
+ * and macOS sed read differently (the argument after -i is a backup suffix
+ * there, so every source got a `<file>-e` copy). The node version has to do
+ * what GNU sed did: every *.abap under the folder, per line, nothing else
+ * touched. The cx_sy_itab_line_not_found rewrite is gone: abaplint's downport
+ * writes the ASSERT itself (`tableExpressionNotFound` in abap_702.jsonc). */
+test('downport-fixes: strip-ws rewrites every *.abap, and nothing else', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'downport-fixes-'));
-  const raise = ' RAISE EXCEPTION TYPE cx_sy_itab_line_not_found';
   fs.mkdirSync(path.join(root, 'src', 'sub'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'src', 'sub', 'a.clas.abap'), `  IF x.${raise}.${raise}\n  ENDIF.  \nlast`);
-  fs.writeFileSync(path.join(root, 'src', 'note.md'), `${raise}\n`);
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'downport-fixes.mjs'), 'syfixes', '.'],
+  fs.writeFileSync(path.join(root, 'src', 'sub', 'a.clas.abap'), '  IF x. \t\n  ENDIF.  \nlast');
+  fs.writeFileSync(path.join(root, 'src', 'note.md'), 'text  \n');
+  const run = (...a) => spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'downport-fixes.mjs'), ...a],
     { cwd: root, encoding: 'utf8' });
+  const r = run('strip-ws', '.');
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(fs.readFileSync(path.join(root, 'src', 'sub', 'a.clas.abap'), 'utf8'),
-    '  IF x. ASSERT 1 = 0. ASSERT 1 = 0\n  ENDIF.  \nlast');
-  assert.equal(fs.readFileSync(path.join(root, 'src', 'note.md'), 'utf8'), `${raise}\n`);
+  assert.equal(fs.readFileSync(path.join(root, 'src', 'sub', 'a.clas.abap'), 'utf8'), '  IF x.\n  ENDIF.\nlast');
+  assert.equal(fs.readFileSync(path.join(root, 'src', 'note.md'), 'utf8'), 'text  \n');
   assert.equal(fs.readdirSync(path.join(root, 'src', 'sub')).length, 1, 'no backup file beside the source');
+  assert.equal(run('syfixes', '.').status, 2, 'syfixes is gone - a usage error');
 });
 
 /* ---------------------------------------------------- lib/doc-anchors.mjs */
