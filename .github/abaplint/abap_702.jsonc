@@ -20,7 +20,9 @@
     "errorNamespace": "."
   },
   "rules": {
-    "downport": true,
+    "downport": {
+      "tableExpressionNotFound": "ASSERT 1 = 0."
+    },
     "definitions_top": true,
     "begin_end_names": true,
     "check_ddic": true,
