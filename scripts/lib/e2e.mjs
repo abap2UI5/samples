@@ -34,16 +34,65 @@ export function readPin() {
   }
 }
 
-/* Rewrite the VIEW-WIRED `v = client->follow_up_action( … )` to
- * `_event_client( )` in the build COPY. The framework tells the two roles of
- * follow_up_action( ) apart with `IF result IS SUPPLIED`, which the transpiler
- * does not model for a RETURNING parameter - so every handler written into a
- * view attribute came out empty and the control had no handler at all.
- * `_event_client( )` is the same wire with no second role. The committed
- * samples are correct ABAP and are never touched. Delete this once the
- * transpiler passes the returning slot (abap2UI5 backlog
+/* Rewrite the VIEW-WIRED `v = client->follow_up_action( … )` in the build
+ * COPY to `client->_e2e_event_wire( … )`, a method this function injects into
+ * the COPIED z2ui5_if_client and z2ui5_cl_ui5_client and nowhere else. The
+ * framework tells the two roles of follow_up_action( ) apart with
+ * `IF result IS SUPPLIED`, which the transpiler does not model for a RETURNING
+ * parameter - so every handler written into a view attribute came out empty
+ * and the control had no handler at all. `_e2e_event_wire( )` is that wired
+ * branch alone: `mo_srv_event->get_event_client( )` with follow_up_action's
+ * signature. The rewrite used to target the framework's own `_event_client( )`,
+ * the same wire under a public name - abap2UI5 removed it on 2026-11-28
+ * (abap2UI5#3101) and the build then failed with `Method "_event_client" not
+ * found`. A build-only name cannot be removed upstream. The committed samples
+ * and the framework checkout's src/ are correct ABAP and are never touched;
+ * samples-controls injects the same method under the same name. Delete this
+ * once the transpiler passes the returning slot (abap2UI5 backlog
  * transpiler-returning-is-supplied). */
+const E2E_WIRE = '_e2e_event_wire';
+
+/** Inject `_e2e_event_wire( )` into the build copy of the framework. Throws
+ * when an anchor is missing: a silent skip would only resurface as a
+ * `Method not found` in the transpile, far from its cause. */
+export function injectEventWire(root) {
+  const files = fs.readdirSync(root, { recursive: true }).map(String);
+  const find = (name) => {
+    const hit = files.find((f) => path.basename(f) === name);
+    if (!hit) throw new Error(`injectEventWire: ${name} not found under ${root}`);
+    return path.join(root, hit);
+  };
+  const inject = (file, anchor, text) => {
+    const src = fs.readFileSync(file, 'utf8');
+    if (src.includes(E2E_WIRE)) return;
+    const at = src.lastIndexOf(anchor);
+    if (at < 0) throw new Error(`injectEventWire: no ${anchor} in ${file}`);
+    fs.writeFileSync(file, src.slice(0, at) + text + src.slice(at));
+  };
+  inject(find('z2ui5_if_client.intf.abap'), 'ENDINTERFACE.', [
+    `  METHODS ${E2E_WIRE}`,
+    '    IMPORTING',
+    '      val           TYPE string',
+    '      view          TYPE clike        DEFAULT cs_view-main',
+    '      t_arg         TYPE string_table OPTIONAL',
+    '    RETURNING',
+    '      VALUE(result) TYPE string.',
+    '',
+    '',
+  ].join('\n'));
+  inject(find('z2ui5_cl_ui5_client.clas.abap'), 'ENDCLASS.', [
+    `  METHOD z2ui5_if_client~${E2E_WIRE}.`,
+    '    result = mo_srv_event->get_event_client( val   = val',
+    '                                             view  = view',
+    '                                             t_arg = t_arg ).',
+    '  ENDMETHOD.',
+    '',
+    '',
+  ].join('\n'));
+}
+
 export function patchFollowUpAction(root) {
+  injectEventWire(root);
   const WIRED = /(=[ \t]*)client->follow_up_action\(/g;
   const CONTINUED = /^([ \t]*)client->follow_up_action\(/;
   let calls = 0;
@@ -55,8 +104,8 @@ export function patchFollowUpAction(root) {
     const out = src.split('\n').map((line) => {
       const trimmed = line.trimStart();
       if (trimmed.startsWith('"') || trimmed.startsWith('*')) return line;
-      let patched = line.replace(WIRED, (_m, lhs) => { calls++; return `${lhs}client->_event_client(`; });
-      if (concatOpen) patched = patched.replace(CONTINUED, (_m, indent) => { calls++; return `${indent}client->_event_client(`; });
+      let patched = line.replace(WIRED, (_m, lhs) => { calls++; return `${lhs}client->${E2E_WIRE}(`; });
+      if (concatOpen) patched = patched.replace(CONTINUED, (_m, indent) => { calls++; return `${indent}client->${E2E_WIRE}(`; });
       concatOpen = patched.trimEnd().endsWith('&&');
       return patched;
     }).join('\n');
