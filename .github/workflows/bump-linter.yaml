@@ -4,7 +4,13 @@
 # it here for two releases - the lock sat at 0.2.2 while the range said
 # `^0.2.2`, which cannot reach 0.3.x at all, so the corpus was frozen on a
 # linter two releases old and its green check said less every week without
-# saying so. This workflow moves it weekly and opens a PR.
+# saying so. This workflow moves it and opens a PR.
+#
+# By hand only since 2026-11-30: the scheduled move is bump-deps.yaml's, once a
+# month in its one pull request with every other dependency (abap2UI5's
+# .github/shared/CONVENTIONS.md - no weekly bump pull request). This stays for
+# a release that should not wait for the end of the month, and it is the one
+# path that runs the linter gate over the corpus before the PR exists.
 #
 # It tracks `latest` rather than staying inside the declared range, because the
 # range is the thing being maintained here: a linter release that adds rules is
@@ -21,13 +27,12 @@
 # 0.7.0 - the step takes whichever of the two carries the linter's version.
 name: bump-linter
 
+# no schedule: bump-deps.yaml moves the linter once a month
 on:
-  schedule:
-    - cron: '41 6 * * 1'   # Mondays 06:41 UTC - after samples-controls' 06:23
   workflow_dispatch:
 
-# one run at a time: a manual dispatch that overlaps the weekly cron would
-# open two pull requests for the same bump
+# one run at a time: two overlapping manual dispatches would open two pull
+# requests for the same bump
 concurrency:
   group: bump-linter
 
@@ -128,7 +133,7 @@ jobs:
         title: 'chore: bump @abap2ui5/linter'
         commit-message: 'chore: bump @abap2ui5/linter to ${{ needs.bump-linter.outputs.version }}'
         body: |
-          Weekly move of `@abap2ui5/linter` and `@abap2ui5/linter-render` to
+          Move of `@abap2ui5/linter` and `@abap2ui5/linter-render` to
           the latest version on npm (${{ needs.bump-linter.outputs.version }}). The
           linter gate ran over the full corpus in the workflow that opened
           this PR.

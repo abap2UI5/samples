@@ -18,7 +18,6 @@
  *            the framework executes in the browser, including the control
  *            events control_by_id / control_global / binding_call, which are
  *            only ever passed to it;
- *          - client->_event_client( ... ), the deprecated spelling of the same;
  *          - drag and drop: a control of the `dnd` namespace
  *            (`ns = \`dnd\``, `<dnd:`) or the `dragDropConfig` aggregation.
  *        Nothing else client-side counts; a new kind is added to ACTION
@@ -98,7 +97,6 @@ function readCode(source) {
 /* [ pattern, which reading it is matched in, what it means ] */
 const ACTION = [
   [/\bfollow_up_action\s*\(/i, 'calls', 'calls follow_up_action( )'],
-  [/\b_event_client\s*\(/i, 'calls', 'calls _event_client( )'],
   [/\bns\s*=\s*[`']dnd[`']|<dnd:/i, 'code', 'builds a drag-and-drop control (dnd namespace)'],
   [/[`']dragDropConfig[`']|<dragDropConfig\b/i, 'code', 'builds a dragDropConfig aggregation'],
 ];
