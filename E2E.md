@@ -69,4 +69,6 @@ The harness is a small copy of the one in
 [samples-controls](https://github.com/abap2UI5/samples-controls) (`E2E.md`
 there, and its e2e-debugging skill), which runs the same machinery over 600
 ports and documents the traps in depth. `A2UI5_PIN` is the framework commit
-it builds against; move it together with samples-controls'.
+it builds against. `bump-deps.yaml` moves it to abap2UI5 `main` on the last
+Sunday of the month, the same day samples-controls moves its own; a move by
+hand goes together with samples-controls' too.
