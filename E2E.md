@@ -56,14 +56,12 @@ zero-size box, which is why a press that Playwright refuses falls back to a
 dispatched click.
 
 The transpiler does not model `IS SUPPLIED` for a RETURNING parameter, so
-`follow_up_action( )` never returns its wire there. The build therefore adds a
-method `_e2e_event_wire( )` - the wired branch of `follow_up_action( )` alone,
-same signature - to its COPY of `z2ui5_if_client` and `z2ui5_cl_ui5_client`,
-and rewrites the view-wired `v = client->follow_up_action( … )` to it, again
-only in the copy (`patchFollowUpAction` in `scripts/lib/e2e.mjs`). The samples
-and the framework source are correct ABAP and never touched. The rewrite once
-targeted the framework's `_event_client( )`, which abap2UI5 removed on
-2026-11-28: a build-only name cannot go away under the harness.
+`follow_up_action( )` never returns its wire there. The build therefore
+rewrites the view-wired `v = client->follow_up_action( … )` in its COPY to
+`NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )` - the public method
+the wired branch calls, with the same parameters - and stops if the copied
+framework no longer has it (`patchFollowUpAction` in `scripts/lib/e2e.mjs`).
+The samples and the framework are correct ABAP and never touched.
 
 The harness is a small copy of the one in
 [samples-controls](https://github.com/abap2UI5/samples-controls) (`E2E.md`

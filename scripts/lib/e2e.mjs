@@ -35,77 +35,51 @@ export function readPin() {
 }
 
 /* Rewrite the VIEW-WIRED `v = client->follow_up_action( … )` in the build
- * COPY to `client->_e2e_event_wire( … )`, a method this function injects into
- * the COPIED z2ui5_if_client and z2ui5_cl_ui5_client and nowhere else. The
+ * COPY to `NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )`. The
  * framework tells the two roles of follow_up_action( ) apart with
  * `IF result IS SUPPLIED`, which the transpiler does not model for a RETURNING
- * parameter - so every handler written into a view attribute came out empty
- * and the control had no handler at all. `_e2e_event_wire( )` is that wired
- * branch alone: `mo_srv_event->get_event_client( )` with follow_up_action's
- * signature. The rewrite used to target the framework's own `_event_client( )`,
- * the same wire under a public name - abap2UI5 removed it on 2026-11-28
- * (abap2UI5#3101) and the build then failed with `Method "_event_client" not
- * found`. A build-only name cannot be removed upstream. The committed samples
- * and the framework checkout's src/ are correct ABAP and are never touched;
- * samples-controls injects the same method under the same name. Delete this
- * once the transpiler passes the returning slot (abap2UI5 backlog
- * transpiler-returning-is-supplied). */
-const E2E_WIRE = '_e2e_event_wire';
-
-/** Inject `_e2e_event_wire( )` into the build copy of the framework. Throws
- * when an anchor is missing: a silent skip would only resurface as a
- * `Method not found` in the transpile, far from its cause. */
-export function injectEventWire(root) {
-  const files = fs.readdirSync(root, { recursive: true }).map(String);
-  const find = (name) => {
-    const hit = files.find((f) => path.basename(f) === name);
-    if (!hit) throw new Error(`injectEventWire: ${name} not found under ${root}`);
-    return path.join(root, hit);
-  };
-  const inject = (file, anchor, text) => {
-    const src = fs.readFileSync(file, 'utf8');
-    if (src.includes(E2E_WIRE)) return;
-    const at = src.lastIndexOf(anchor);
-    if (at < 0) throw new Error(`injectEventWire: no ${anchor} in ${file}`);
-    fs.writeFileSync(file, src.slice(0, at) + text + src.slice(at));
-  };
-  inject(find('z2ui5_if_client.intf.abap'), 'ENDINTERFACE.', [
-    `  METHODS ${E2E_WIRE}`,
-    '    IMPORTING',
-    '      val           TYPE string',
-    '      view          TYPE clike        DEFAULT cs_view-main',
-    '      t_arg         TYPE string_table OPTIONAL',
-    '    RETURNING',
-    '      VALUE(result) TYPE string.',
-    '',
-    '',
-  ].join('\n'));
-  inject(find('z2ui5_cl_ui5_client.clas.abap'), 'ENDCLASS.', [
-    `  METHOD z2ui5_if_client~${E2E_WIRE}.`,
-    '    result = mo_srv_event->get_event_client( val   = val',
-    '                                             view  = view',
-    '                                             t_arg = t_arg ).',
-    '  ENDMETHOD.',
-    '',
-    '',
-  ].join('\n'));
-}
+ * parameter - the framework says so in the comment above that branch in
+ * z2ui5_cl_ui5_client.clas.abap ("the NodeJS runtime answers IS SUPPLIED with
+ * false for a RETURNING parameter"). So every handler written into a view
+ * attribute came out empty and the control had no handler at all.
+ *
+ * The wired branch calls mo_srv_event->get_event_client( val view t_arg ), and
+ * z2ui5_cl_ui5_srv_event is a public, stateless class whose method has
+ * follow_up_action's parameter names and defaults: the argument list stays
+ * verbatim and the wire is the same string. Neither the committed samples nor
+ * the framework is patched - the rewrite only calls a public method the
+ * framework already has, and the build fails here if the copied framework no
+ * longer has it. The rewrite used to target `client->_event_client( )`, which
+ * abap2UI5 removed on 2026-11-28 (#3101). samples-controls does the same in
+ * web/ci/patch_follow_up_action.mjs. Delete this once the transpiler passes
+ * the returning slot. */
+const WIRE_CALL = 'NEW z2ui5_cl_ui5_srv_event( )->get_event_client(';
+const WIRE_CLASS = 'z2ui5_cl_ui5_srv_event.clas.abap';
 
 export function patchFollowUpAction(root) {
-  injectEventWire(root);
+  const files = fs.readdirSync(root, { recursive: true }).map(String);
+  const wireClass = files.find((f) => path.basename(f) === WIRE_CLASS);
+  const publicPart = wireClass
+    ? fs.readFileSync(path.join(root, wireClass), 'utf8').split(/PROTECTED SECTION\.|PRIVATE SECTION\./i)[0]
+    : '';
+  if (!/METHODS\s+get_event_client\s+IMPORTING\s+val\b[^.]*\bview\b[^.]*\bt_arg\b[^.]*RETURNING/i.test(publicPart)) {
+    throw new Error(`patchFollowUpAction: the copied framework under ${root} has no public `
+      + `z2ui5_cl_ui5_srv_event->get_event_client( val view t_arg ) - the framework moved the wire builder; `
+      + 'point WIRE_CALL at its new home');
+  }
   const WIRED = /(=[ \t]*)client->follow_up_action\(/g;
   const CONTINUED = /^([ \t]*)client->follow_up_action\(/;
   let calls = 0;
-  for (const f of fs.readdirSync(root, { recursive: true })) {
-    if (!String(f).endsWith('.abap')) continue;
-    const file = path.join(root, String(f));
+  for (const f of files) {
+    if (!f.endsWith('.abap')) continue;
+    const file = path.join(root, f);
     const src = fs.readFileSync(file, 'utf8');
     let concatOpen = false;
     const out = src.split('\n').map((line) => {
       const trimmed = line.trimStart();
       if (trimmed.startsWith('"') || trimmed.startsWith('*')) return line;
-      let patched = line.replace(WIRED, (_m, lhs) => { calls++; return `${lhs}client->${E2E_WIRE}(`; });
-      if (concatOpen) patched = patched.replace(CONTINUED, (_m, indent) => { calls++; return `${indent}client->${E2E_WIRE}(`; });
+      let patched = line.replace(WIRED, (_m, lhs) => { calls++; return `${lhs}${WIRE_CALL}`; });
+      if (concatOpen) patched = patched.replace(CONTINUED, (_m, indent) => { calls++; return `${indent}${WIRE_CALL}`; });
       concatOpen = patched.trimEnd().endsWith('&&');
       return patched;
     }).join('\n');
