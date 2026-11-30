@@ -1640,13 +1640,12 @@ value (human find 2026-07-18 in `Z2UI5_CL_SMP_APP_456`/`_457`). Compose raw
 binding-info strings with the bare path from
 `client->_bind_path( x )`.
 
-**Always `_bind( )`, never `_bind_edit( )`.** Both bind into the same root
-model — the split between them disappeared with the `XX/` view-model node — so
-`_bind_edit` is only an obsolete alias and is slated for removal.
-The single exception is a mapping that differs per direction, because `_bind`
-has no `custom_mapper_back` / `custom_filter_back` parameters; no sample in
-this repository currently needs that — one that does must say so in a comment
-at the call.
+**`_bind( )` is the one bind call.** There is one root model — the split
+between a display and an edit binding disappeared with the `XX/` view-model
+node — and abap2UI5 removed the `_bind_edit( )` alias and the
+`custom_mapper` / `custom_filter` parameters with it. A value that needs a
+different shape on the way out and on the way back is converted in the app,
+not in the bind call.
 
 **Call it "binding", never "one-way"/"two-way" binding** — in sample titles,
 message strips, comments and `@keywords` alike. With only `_bind( )` left, and
@@ -1819,32 +1818,37 @@ ENDCLASS.
 
 ## 11a. What the catalogue owes the framework — the coverage audit
 
-**Every non-obsolete part of `z2ui5_if_client` is demonstrated by a sample
-somewhere in the three sample repositories.** Measured 2026-09-22 against the
-ABAP **source** of all three checkouts — this repository, `samples-stack` and
-`samples-controls` — not against a catalogue and not against this `src/`
-alone. The surfaces counted are the constants of `cs_event`, the methods of
-the interface, the components of `ty_s_event_control` and the parameters of
-`_bind( )`.
+**All of `z2ui5_if_client` but seven symbols is demonstrated by a sample
+somewhere in the three sample repositories.** Measured 2026-11-30
+against the framework at abap2UI5 `804caaa` and the ABAP **source** of all
+three checkouts — this repository, `samples-stack` and `samples-controls` —
+not against a catalogue and not against this `src/` alone. The surfaces
+counted are the constants of `cs_event`, the methods of the interface, the
+components of `ty_s_event_control` and the parameters of `_bind( )`.
 
 | Surface | Total | Without a sample anywhere |
 |---|---:|---:|
-| `cs_event-*` | 34 | **0** |
-| `z2ui5_if_client` methods | 40 | 7 |
+| `cs_event-*` | 37 | 1 |
+| `z2ui5_if_client` methods | 40 | 6 |
 | `ty_s_event_control` components | 5 | **0** |
-| `_bind( )` parameters | 10 | 2 |
+| `_bind( )` parameters | 8 | **0** |
 
-(Totals re-counted 2026-09-25 against the framework's `z2ui5_if_client`; the
-coverage column is the 2026-09-22 measurement.)
+**Nothing in the interface is obsolete any more.** The 2026-09-22 measurement
+found nine symbols without a sample and all nine obsolete — the five
+`*_model_update( )` methods, `_bind_edit( )`, `_event_client( )` and the
+`custom_mapper` / `custom_filter` parameters of `_bind( )`. abap2UI5 has since
+removed every one of them, `_event_client( )` last on 2026-11-28.
 
-**All nine are obsolete**, and that is the whole finding — there is no
-uncovered feature, only features nobody should be shown:
+**The seven without a sample now are live API, not obsolete API** — gaps this
+catalogue owes, each a candidate for a sample in whichever repository fits:
 
-- the five `*_model_update( )` methods **do nothing** (the framework pushes
-  the model itself since `main_end` compares before and after);
-- `_bind_edit( )` is an alias of `_bind( )`, `_event_client( )` a superseded
-  spelling of `follow_up_action( )`;
-- `custom_mapper` / `custom_filter` are marked obsolete at the declaration.
+- the declared timer `timer_set( )` / `timer_stop( )` and the imperative
+  `cs_event-stop_timer`;
+- the navigation queries `check_nav_pending( )`, `get_nav_tag( )` and
+  `check_on_nav_back( )`;
+- `get_app( )` — the running app itself, or the instance behind a draft id;
+  `get_app_prev( )`, which every caller/called sample uses, covers the common
+  case.
 
 `cs_event-z2ui5` stood in the table too, as the one constant without a
 sample: the legacy escape hatch in the interface's own "obsolet" block.
@@ -1864,8 +1868,8 @@ abap2UI5 added `$controller.slotValue( )` and removed the constant on
 gap in the framework, not in this catalogue** — worth saying which of the two
 it is before filing it under "obsolete".
 
-**Do not write a sample for any of them.** A demonstration is a promise that
-the thing is the way to do it.
+**Never write a sample for an obsolete symbol** — should the framework mark one
+again. A demonstration is a promise that the thing is the way to do it.
 
 Not counted, because no sample repository can carry them: the two methods of
 `z2ui5_if_ui5_exit` (an exit is a class the *installation* writes — a sample
@@ -1924,12 +1928,11 @@ new/edited samples stay consistent:
   - `(C)` — uses an abap2UI5 **custom control** (the `z2ui5` cc namespace:
     `` ele( n = … ns = `z2ui5` ) ``, `z2ui5.cc`, `xmlns:z2ui5`).
   - `(A)` — performs a **frontend action**. The list is closed — exactly
-    these three, nothing "like" them:
+    these two, nothing "like" them:
     1. a `client->follow_up_action( )` call (including the
        `cs_event-control_by_id` / `cs_event-control_global` /
        `cs_event-binding_call` events, which only ever travel through it);
-    2. a `client->_event_client( )` call, the obsolete spelling of the same;
-    3. **drag and drop** — a control of the `sap.ui.core.dnd` namespace
+    2. **drag and drop** — a control of the `sap.ui.core.dnd` namespace
        (`` ns = `dnd` ``) or a `dragDropConfig` aggregation.
     Any other client-side behaviour (an expression binding, a formatter, a
     `liveChange` wire, a `core:require`) is **not** `(A)`; a new kind needs
