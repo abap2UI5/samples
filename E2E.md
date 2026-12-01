@@ -55,14 +55,6 @@ the harness - a real system loads the CDN build. Unthemed controls can have a
 zero-size box, which is why a press that Playwright refuses falls back to a
 dispatched click.
 
-The transpiler does not model `IS SUPPLIED` for a RETURNING parameter, so
-`follow_up_action( )` never returns its wire there. The build therefore
-rewrites the view-wired `v = client->follow_up_action( … )` in its COPY to
-`NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )` - the public method
-the wired branch calls, with the same parameters - and stops if the copied
-framework no longer has it (`patchFollowUpAction` in `scripts/lib/e2e.mjs`).
-The samples and the framework are correct ABAP and never touched.
-
 The harness is a small copy of the one in
 [samples-controls](https://github.com/abap2UI5/samples-controls) (`E2E.md`
 there, and its e2e-debugging skill), which runs the same machinery over 600
