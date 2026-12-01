@@ -17,7 +17,7 @@
 import { execFileSync, execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
-import { ROOT, resolveA2UI5, patchFollowUpAction, transpiledDir } from './lib/e2e.mjs';
+import { ROOT, resolveA2UI5, transpiledDir } from './lib/e2e.mjs';
 import { parseJsonc } from './lib/jsonc.mjs';
 
 const A2 = resolveA2UI5();
@@ -57,7 +57,6 @@ for (const f of fs.readdirSync(path.join(ROOT, 'src'))) {
   if (f.endsWith('.clas.abap')) samples++;
 }
 console.log(`e2e-build: ${samples} sample(s) + framework copied into node/downport`);
-console.log(`e2e-build: ${patchFollowUpAction(downport)} view-wired follow_up_action( ) call(s) rewired for the transpiler`);
 
 // 3. downport the copy with the framework's full 702 rule set (the inline
 //    declarations can only be split when the types resolve); three passes settle it

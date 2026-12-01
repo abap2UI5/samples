@@ -2,9 +2,8 @@
  * e2e — what the browser smoke (scripts/e2e-*.mjs) shares, and nothing else.
  *
  * Copied, not imported, from abap2UI5/samples-controls (scripts/lib-a2ui5.mjs,
- * lib-smoke.mjs, lib-e2e.mjs and web/ci/patch_follow_up_action.mjs), which
- * runs the same harness over its 600 ports and wrote down why each piece is
- * there. This repository must stay installable and checkable on its own, so a
+ * lib-smoke.mjs and lib-e2e.mjs), which runs the same harness over its 600
+ * ports and wrote down why each piece is there. This repository must stay installable and checkable on its own, so a
  * fix to one of these belongs in both places - samples-controls' copy carries
  * the longer history.
  */
@@ -32,60 +31,6 @@ export function readPin() {
   } catch {
     return null;
   }
-}
-
-/* Rewrite the VIEW-WIRED `v = client->follow_up_action( … )` in the build
- * COPY to `NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )`. The
- * framework tells the two roles of follow_up_action( ) apart with
- * `IF result IS SUPPLIED`, which the transpiler does not model for a RETURNING
- * parameter - the framework says so in the comment above that branch in
- * z2ui5_cl_ui5_client.clas.abap ("the NodeJS runtime answers IS SUPPLIED with
- * false for a RETURNING parameter"). So every handler written into a view
- * attribute came out empty and the control had no handler at all.
- *
- * The wired branch calls mo_srv_event->get_event_client( val view t_arg ), and
- * z2ui5_cl_ui5_srv_event is a public, stateless class whose method has
- * follow_up_action's parameter names and defaults: the argument list stays
- * verbatim and the wire is the same string. Neither the committed samples nor
- * the framework is patched - the rewrite only calls a public method the
- * framework already has, and the build fails here if the copied framework no
- * longer has it. The rewrite used to target `client->_event_client( )`, which
- * abap2UI5 removed on 2026-11-28 (#3101). samples-controls does the same in
- * web/ci/patch_follow_up_action.mjs. Delete this once the transpiler passes
- * the returning slot. */
-const WIRE_CALL = 'NEW z2ui5_cl_ui5_srv_event( )->get_event_client(';
-const WIRE_CLASS = 'z2ui5_cl_ui5_srv_event.clas.abap';
-
-export function patchFollowUpAction(root) {
-  const files = fs.readdirSync(root, { recursive: true }).map(String);
-  const wireClass = files.find((f) => path.basename(f) === WIRE_CLASS);
-  const publicPart = wireClass
-    ? fs.readFileSync(path.join(root, wireClass), 'utf8').split(/PROTECTED SECTION\.|PRIVATE SECTION\./i)[0]
-    : '';
-  if (!/METHODS\s+get_event_client\s+IMPORTING\s+val\b[^.]*\bview\b[^.]*\bt_arg\b[^.]*RETURNING/i.test(publicPart)) {
-    throw new Error(`patchFollowUpAction: the copied framework under ${root} has no public `
-      + `z2ui5_cl_ui5_srv_event->get_event_client( val view t_arg ) - the framework moved the wire builder; `
-      + 'point WIRE_CALL at its new home');
-  }
-  const WIRED = /(=[ \t]*)client->follow_up_action\(/g;
-  const CONTINUED = /^([ \t]*)client->follow_up_action\(/;
-  let calls = 0;
-  for (const f of files) {
-    if (!f.endsWith('.abap')) continue;
-    const file = path.join(root, f);
-    const src = fs.readFileSync(file, 'utf8');
-    let concatOpen = false;
-    const out = src.split('\n').map((line) => {
-      const trimmed = line.trimStart();
-      if (trimmed.startsWith('"') || trimmed.startsWith('*')) return line;
-      let patched = line.replace(WIRED, (_m, lhs) => { calls++; return `${lhs}${WIRE_CALL}`; });
-      if (concatOpen) patched = patched.replace(CONTINUED, (_m, indent) => { calls++; return `${indent}${WIRE_CALL}`; });
-      concatOpen = patched.trimEnd().endsWith('&&');
-      return patched;
-    }).join('\n');
-    if (out !== src) fs.writeFileSync(file, out);
-  }
-  return calls;
 }
 
 /* Page errors that are the environment, not a sample: the harness serves UI5
