@@ -1,5 +1,5 @@
-" @keywords large table window windowed window_bind_tab ty_s_window_request r_event_data _bind_path row press details growing paging lazy loading skip top odata server sort server filter search binding_call follow_up_action 10000 rows selection
-" @summary 10,000 products in a growing sap.m.Table with window_bind_tab( ): the app loads 200 rows at a time, and searches and sorts itself when the binding asks - like an OData service.
+" @keywords large table paging more button load more page offset skip top up to rows row press details lazy loading odata server sort server filter search 10000 rows selection
+" @summary 10,000 products in a sap.m.Table that holds only the rows loaded: a More button appends the next 200, and the search and the sort buttons read the first 200 of the new result - the app pages, with ordinary events.
 CLASS z2ui5_cl_smp_app_546 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -18,21 +18,25 @@ CLASS z2ui5_cl_smp_app_546 DEFINITION PUBLIC.
 
     "! the rows loaded so far - exactly what the browser shows
     DATA t_product TYPE ty_t_product.
-    "! how many rows the search lets through - the length the table shows
+    "! how many rows the search lets through
     DATA total TYPE i.
+    "! whether there are rows the table does not hold yet - the More button
+    DATA more TYPE abap_bool.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
-    "! the "database": 10,000 rows - in a real app a SELECT reads windows of a table
+    "! the "database": 10,000 rows - in a real app a SELECT reads pages of a table
     DATA t_db TYPE ty_t_product.
-    "! the order and the search the binding asked for last
-    DATA t_sort TYPE z2ui5_if_client=>ty_t_bind_tab_sort.
-    DATA t_filter TYPE z2ui5_if_client=>ty_t_bind_tab_filter.
+    "! the search and the sort asked for last
+    DATA search TYPE string.
+    DATA sort TYPE string.
 
     METHODS view_display.
     METHODS on_order.
     METHODS on_details.
-    METHODS on_rows.
+    METHODS on_more.
+    METHODS on_search.
+    METHODS on_sort.
     METHODS model_init.
     "! rows skip + 1 to skip + top in the order and the search asked for -
     "! a SELECT ... ORDER BY ... WHERE ... OFFSET skip UP TO top ROWS
@@ -65,8 +69,12 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
       view_display( ).
     ELSEIF client->check_on_navigated( ).
       view_display( ).
-    ELSEIF client->check_on_event( `ROWS` ).
-      on_rows( ).
+    ELSEIF client->check_on_event( `MORE` ).
+      on_more( ).
+    ELSEIF client->check_on_event( `SEARCH` ).
+      on_search( ).
+    ELSEIF client->check_on_event( `SORT` ).
+      on_sort( ).
     ELSEIF client->check_on_event( `ORDER` ).
       on_order( ).
     ELSEIF client->check_on_event( `DETAILS` ).
@@ -86,29 +94,27 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc` ).
     DATA(page) = view->ele( `Shell`
         )->ele( `Page`
-            )->a( n = `title`          v = `abap2UI5 - Table - 10,000 Rows in Windows, Server Search and Sort`
+            )->a( n = `title`          v = `abap2UI5 - Table - 10,000 Rows, More on Demand, Server Search and Sort`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
     page->tag( `MessageStrip`
-        )->a( n = `text`     v = `The table is bound with window_bind_tab( val = t_product total = total event = 'ROWS' ` &&
-                   `window = 200 ): the app loads 200 of the 10,000 products and says how many there are. When More ` &&
-                   `reaches the end, or the search or a sort button changes the binding, the event ROWS arrives with ` &&
-                   `the request in get( )-r_event_data - the app loads the next rows, or the first rows of the new ` &&
-                   `order, like an OData service answering $skip, $top, $orderby and $filter. A pressed row is the ` &&
-                   `row of t_product with that index. Tick some products and order them.`
+        )->a( n = `text`     v = `The table is bound to t_product, which holds 200 of the 10,000 products - the rows ` &&
+                   `the app has loaded. More is an ordinary event: the app appends the next 200. The search and the ` &&
+                   `sort buttons are events too: the app reads the first 200 of the new result, like a SELECT with ` &&
+                   `WHERE, ORDER BY, OFFSET and UP TO n ROWS. A pressed row is the row of t_product with that index. ` &&
+                   `Tick some products and order them.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
     DATA(table) = page->ele( `Table`
         )->a( n = `id`               v = `products`
-        )->a( n = `items`            v = client->window_bind_tab( val    = t_product
-                                                                  total  = total
-                                                                  event  = `ROWS`
-                                                                  window = 200 )
+        )->a( n = `items`            v = client->_bind( t_product )
+        " growing only lifts the 100 rows a list binding shows; the threshold
+        " is above what the app loads, so the table has no More of its own
         )->a( n = `growing`          v = `true`
-        )->a( n = `growingThreshold` v = `50`
+        )->a( n = `growingThreshold` v = `10000`
         )->a( n = `class`            v = `sapUiSmallMarginBeginEnd` ).
 
     table->ele( `headerToolbar`
@@ -122,30 +128,18 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
             )->tag( `SearchField`
                 )->a( n = `width`       v = `16rem`
                 )->a( n = `placeholder` v = `Search the name`
-                )->a( n = `search`      v = client->follow_up_action( val   = client->cs_event-binding_call
-                                                                      t_arg = VALUE #( ( `products` )
-                                                                                       ( `items` )
-                                                                                       ( `filter` )
-                                                                                       ( `NAME` )
-                                                                                       ( `Contains` )
-                                                                                       ( `${$parameters>/query}` ) ) )
+                )->a( n = `search`      v = client->_event( val = `SEARCH`
+                                                            arg = `${$parameters>/query}` )
             )->tag( `Button`
                 )->a( n = `text`  v = `Cheapest First`
                 )->a( n = `icon`  v = `sap-icon://sort-ascending`
-                )->a( n = `press` v = client->follow_up_action( val   = client->cs_event-binding_call
-                                                                t_arg = VALUE #( ( `products` )
-                                                                                 ( `items` )
-                                                                                 ( `sort` )
-                                                                                 ( `PRICE` ) ) )
+                )->a( n = `press` v = client->_event( val = `SORT`
+                                                      arg = `ASCENDING` )
             )->tag( `Button`
                 )->a( n = `text`  v = `Most Expensive First`
                 )->a( n = `icon`  v = `sap-icon://sort-descending`
-                )->a( n = `press` v = client->follow_up_action( val   = client->cs_event-binding_call
-                                                                t_arg = VALUE #( ( `products` )
-                                                                                 ( `items` )
-                                                                                 ( `sort` )
-                                                                                 ( `PRICE` )
-                                                                                 ( `X` ) ) ) ).
+                )->a( n = `press` v = client->_event( val = `SORT`
+                                                      arg = `DESCENDING` ) ).
 
     table->ele( `columns`
         )->ele( `Column`
@@ -191,6 +185,11 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
 
     page->ele( `footer`
         )->ele( `OverflowToolbar`
+            )->tag( `Button`
+                )->a( n = `text`    v = `More`
+                )->a( n = `icon`    v = `sap-icon://add`
+                )->a( n = `enabled` v = client->_bind( more )
+                )->a( n = `press`   v = client->_event( `MORE` )
             )->tag( `ToolbarSpacer`
             )->tag( `Button`
                 )->a( n = `text`  v = `Order Ticked Products`
@@ -202,25 +201,34 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD on_rows.
+  METHOD on_more.
 
-    " the request of the list binding: more rows, or the first rows of a
-    " new search or sort - SORT and FILTER carry the whole state of both
-    FIELD-SYMBOLS <request> TYPE z2ui5_if_client=>ty_s_window_request.
-    DATA(r_request) = client->get( )-r_event_data.
-    ASSIGN r_request->* TO <request>.
-
+    " the next 200 rows of the result there is
     selection_save( ).
-    IF <request>-reason = z2ui5_if_client=>cs_window_reason-more.
-      load( skip = lines( t_product )
-            top  = <request>-top ).
-      RETURN.
-    ENDIF.
+    load( skip = lines( t_product )
+          top  = 200 ).
 
-    t_sort   = <request>-t_sort.
-    t_filter = <request>-t_filter.
+  ENDMETHOD.
+
+
+  METHOD on_search.
+
+    " a new search: the first rows of the new result
+    selection_save( ).
+    search = client->get_event_arg( ).
     load( skip = 0
-          top  = <request>-top ).
+          top  = 200 ).
+
+  ENDMETHOD.
+
+
+  METHOD on_sort.
+
+    " a new order: the first rows in it
+    selection_save( ).
+    sort = client->get_event_arg( ).
+    load( skip = 0
+          top  = 200 ).
 
   ENDMETHOD.
 
@@ -238,14 +246,12 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
     total = lines( t_hit ).
 
     " ORDER BY: the sort button pressed last
-    DATA(s_sort) = VALUE #( t_sort[ 1 ] OPTIONAL ).
-    IF s_sort-path IS NOT INITIAL.
-      IF s_sort-descending = abap_true.
-        SORT t_hit BY (s_sort-path) DESCENDING.
-      ELSE.
-        SORT t_hit BY (s_sort-path) ASCENDING.
-      ENDIF.
-    ENDIF.
+    CASE sort.
+      WHEN `ASCENDING`.
+        SORT t_hit BY price ASCENDING.
+      WHEN `DESCENDING`.
+        SORT t_hit BY price DESCENDING.
+    ENDCASE.
 
     " OFFSET skip UP TO top ROWS
     IF skip = 0.
@@ -257,20 +263,15 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
       ENDIF.
       INSERT s_db INTO TABLE t_product.
     ENDLOOP.
+    more = xsdbool( lines( t_product ) < total ).
 
   ENDMETHOD.
 
 
   METHOD check_match.
 
-    " the search field sends one condition: NAME Contains the query
-    result = abap_true.
-    LOOP AT t_filter INTO DATA(s_filter) WHERE path = `NAME` AND value1 IS NOT INITIAL.
-      IF to_upper( s_product-name ) NS to_upper( s_filter-value1 ).
-        result = abap_false.
-        RETURN.
-      ENDIF.
-    ENDLOOP.
+    " the search field: the name contains the query
+    result = xsdbool( search IS INITIAL OR to_upper( s_product-name ) CS to_upper( search ) ).
 
   ENDMETHOD.
 
