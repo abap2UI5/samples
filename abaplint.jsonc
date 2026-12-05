@@ -277,7 +277,9 @@
       "deleteDatabase": true,
       "readTable": true,
       "assign": true,
-      "find": true
+      "find": true,
+      "callFunction": true,
+      "callMethod": true
     },
     // Every block must have code except WHEN: an event whose only job is to
     // force a round-trip is a legitimate empty branch, and the samples that
@@ -335,7 +337,8 @@
     "use_message_class": {
       "exclude": [
         "z2ui5_cl_smps_app_489_ws\\.clas\\."
-      ]
+      ],
+      "allowExceptions": true
     },
     // --- on, scoped to what the RAP corpus can comply with -------------
     // Excluded for samples-stack: CDS entities, actions and fields are
@@ -449,15 +452,23 @@
     "abapdoc_html_tag": true,
     "abapdoc_leading_at": true,
     "abapdoc_parameter_names": true,
+    "abapdoc_short_link": true,
+    "abapdoc_shorttext_length": true,
     "add_test_attributes": true,
     "aff_and_xml": true,
+    "alias_never_reassigned": true,
     "align_pseudo_comments": true,
     "align_type_expressions": true,
     "allowed_object_naming": true,
     "ambiguous_statement": true,
+    "bdef_check_syntax": true,
+    "bdef_parser_error": true,
     "begin_end_names": true,
     "begin_single_include": true,
+    "boolean_flag_via_if": true,
+    "bound_check_after_create": true,
     "call_transaction_authority_check": true,
+    "cast_via_generic_reference": true,
     "catch_and_raise": true,
     "cds_association_name": true,
     "cds_check_syntax": true,
@@ -468,19 +479,29 @@
     "chain_mainly_declarations": true,
     "change_if_to_case": true,
     "changing_sorted_line": true,
+    "character_field_literal_blanks": {
+      "severity": "Error",
+      "searchPattern": true,
+      "concatenation": true
+    },
     "check_comments": true,
     "check_ddic": true,
     "check_include": true,
     "check_text_elements": true,
     "check_transformation_exists": true,
     "classic_exceptions_overlap": true,
+    "clear_after_declaration": true,
+    "clear_before_overwrite": true,
     "clear_exporting_parameters": true,
     "cloud_types": true,
     "colon_missing_space": true,
     "commented_code": true,
     "constant_classes": true,
+    "constant_condition": true,
     "constructor_visibility_public": true,
     "contains_tab": true,
+    "copy_chain": true,
+    "copy_of_initial_variable": true,
     "cyclic_oo": true,
     "cyclomatic_complexity": true,
     "db_operation_in_loop": true,
@@ -488,6 +509,7 @@
     "delete_index_in_loop": true,
     "description_empty": true,
     "downport": true,
+    "dynamic_where_empty": true,
     "dynpro_checks": true,
     "easy_to_find_messages": true,
     "else_after_all_returns": true,
@@ -496,13 +518,26 @@
     "exit_or_check": true,
     "expand_macros": true,
     "exporting": true,
+    "field_symbol_never_assigned": true,
     "final_newline": true,
     "fm_global_parameters_obsolete": true,
     "forbidden_identifier": true,
+    // WRITE '@KERNEL ...' is raw JavaScript in the transpiled runtime, no
+    // app may emit it. "^$" matches no object name: the default, an empty
+    // allow list, allows every object
+    "forbidden_kernel_write": {
+      "allow": [
+        "^$"
+      ]
+    },
     "forbidden_pseudo_and_pragma": true,
     "forbidden_void_type": true,
     "form_tables_obsolete": true,
     "fully_type_itabs": true,
+    // off: Hungarian prefixes (I_, E_, C_, T_) for function module parameters,
+    // the naming the four *_names rules above are off for - and no app here
+    // has a function module
+    "function_module_parameter_names": false,
     "function_module_recommendations": true,
     "functional_writing": true,
     "global_class": true,
@@ -516,11 +551,16 @@
     "implicit_start_of_selection": true,
     "index_completely_contained": true,
     "inline_data_old_versions": true,
+    "inline_generic_source": true,
     "inline_packed_computation": true,
     "intf_referencing_clas": true,
     "invalid_table_index": true,
+    "is_assigned_in_loop": {
+      "severity": "Error"
+    },
     "line_break_style": true,
     "local_testclass_consistency": true,
+    "loop_target_misuse": true,
     "macro_naming": true,
     "main_file_contents": true,
     "many_parentheses": true,
@@ -563,6 +603,7 @@
     "prefer_raise_exception_new": {
       "exclude": ["z2ui5_cl_smps_app_485\\.clas\\."]
     },
+    "prefer_raise_message": true,
     "prefer_returning_to_exporting": true,
     "prefer_xsdbool": true,
     "preferred_compare_operator": true,
@@ -571,6 +612,7 @@
     "range_row_values": true,
     "reduce_procedural_code": true,
     "reduce_string_templates": true,
+    "redundant_cast": true,
     "redundant_conversion": true,
     "release_idoc": true,
     "remove_descriptions": true,
@@ -579,28 +621,65 @@
     "select_performance": true,
     "selection_screen_naming": true,
     "selection_screen_texts_missing": true,
+    "sequential_read_sorted": {
+      "severity": "Error"
+    },
     "short_case": true,
     "sicf_consistency": true,
+    // off: a named temporary is how a sample explains a step - a demo is read
+    // for its code, and the name says what the value is. Measured on
+    // 2.120.125: 33 / 37 / 22 findings in the three corpora, 2 in protocol
+    "single_use_expression_temp": false,
     "slow_parameter_passing": true,
     "sort_empty_key": true,
+    "sort_required": {
+      "severity": "Error",
+      "binarySearch": true,
+      "adjacentDuplicates": true
+    },
     "space_before_colon": true,
     "space_before_dot": true,
     "sql_escape_host_variables": true,
     "sql_value_conversion": true,
+    "stale_subrc": {
+      "severity": "Error"
+    },
     "start_at_tab": true,
     "static_call_via_instance": true,
     "strict_sql": true,
-    "subrc_after_assign": true,
+    "subrc_after_assign": {
+      "severity": "Error"
+    },
     "superfluous_value": true,
+    "suspicious_loop": {
+      "severity": "Error",
+      "unchangedCondition": true
+    },
     "sy_modification": true,
     "sy_read_restriction": true,
     "tabl_enhancement_category": true,
     "tables_declared_locally": true,
+    // off: the fix it asks for, IS INSTANCE OF, is not 7.02 and the downport
+    // has no rewrite for it - the apps ship downported
+    "try_cast_empty_catch": false,
     "try_without_catch": true,
     "type_form_parameters": true,
     "uncaught_exception": true,
+    "unhandled_classic_exception": {
+      "severity": "Error",
+      "missingOthers": true,
+      "missingExceptions": true,
+      "allowLiteralArguments": true,
+      "missingErrorMessage": false
+    },
+    "unit_test_assertions": {
+      "severity": "Error",
+      "cannotFail": true,
+      "assertStatement": true
+    },
     "unknown_types": true,
     "unnecessary_chaining": true,
+    "unnecessary_copy": true,
     "unnecessary_loop_guard": true,
     "unnecessary_pragma": true,
     "unnecessary_return": true,
