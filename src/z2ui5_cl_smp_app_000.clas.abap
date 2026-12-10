@@ -1,5 +1,5 @@
 " @keywords overview launchpad catalogue index all samples search start tiles
-" @summary Every sample in this repository as a searchable list, grouped along the learning path - the app the other 134 are reached from.
+" @summary Every sample in this repository as a searchable list, grouped along the learning path - the app the other 135 are reached from.
 CLASS z2ui5_cl_smp_app_000 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -994,6 +994,7 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       ( group = `Reach outside the view` header = `CSS` sub = `Ship Your Own CSS with the View` keywords = `style stylesheet inline html class own design` intro = `` path = `src` app = `cl_smp_app_050` )
       ( group = `Reach outside the view` header = `CSS` sub = `Style by Data with CustomData writeToDom` keywords = `customdata writetodom data attribute selector marker test anchor` intro = `` path = `src` app = `cl_smp_app_535` )
       ( group = `Reach outside the view` header = `Device` sub = `Camera, Take Photos (C)` keywords = `camera photo picture webcam capture facing mode _bind_path` intro = `` path = `src` app = `cl_smp_app_306` )
+      ( group = `Reach outside the view` header = `Device` sub = `Content Density, Cozy for Touch and Scanners (A)` keywords = `density cozy compact touch scanner handheld tablet set_content_density` intro = `` path = `src` app = `cl_smp_app_548` )
       ( group = `Reach outside the view` header = `Device` sub = `Device Model: Phone, Tablet, Desktop (A)` keywords = `sap.ui.device responsive orientation resize media model popup_close popup_display` intro = `` path = `src` app = `cl_smp_app_445` )
       ( group = `Reach outside the view` header = `Device`
         sub = `Frontend Info: UI5 Version, Theme, OS, Browser`
