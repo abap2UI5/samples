@@ -62,7 +62,7 @@
   }
  ],
  "counts": {
-  "samples": 134,
+  "samples": 135,
   "categories": 25,
   "stages": 6
  },
@@ -1068,6 +1068,26 @@
    "docs": [
     "https://abap2ui5.github.io/docs/cookbook/device_capabilities/camera"
    ]
+  },
+  {
+   "class": "z2ui5_cl_smp_app_548",
+   "file": "src/z2ui5_cl_smp_app_548.clas.abap",
+   "category": "Device",
+   "stage": "beyond",
+   "title": "Device",
+   "description": "Content Density, Cozy for Touch and Scanners (A)",
+   "summary": "Switches the whole page between compact and cozy content density from the backend - cozy gives buttons, inputs and table rows the touch size a handheld scanner or a tablet needs.",
+   "keywords": [
+    "density",
+    "cozy",
+    "compact",
+    "touch",
+    "scanner",
+    "handheld",
+    "tablet",
+    "set_content_density"
+   ],
+   "docs": []
   },
   {
    "class": "z2ui5_cl_smp_app_445",

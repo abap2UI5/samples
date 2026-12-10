@@ -3,7 +3,7 @@
 
 # The sample catalogue
 
-Every app in this repository — 145 of them — with what it shows and a link
+Every app in this repository — 146 of them — with what it shows and a link
 to its source. This is the [overview app](src/z2ui5_cl_smp_app_000.clas.abap)
 as a page you can read here, before installing anything.
 
@@ -13,7 +13,7 @@ nothing in it is stripped from `702`.
 **To run one:** install [abap2UI5](https://github.com/abap2UI5/abap2UI5), pull
 this repository with [abapGit](https://abapgit.org), then open
 `<your endpoint>?app_start=<the class in the right-hand column>`. Or run
-`Z2UI5_CL_SMP_APP_000` and click through the 134 samples below —
+`Z2UI5_CL_SMP_APP_000` and click through the 135 samples below —
 that is the same list, in the app.
 
 **To read one:** click the class. Every sample is a single class, so the link
@@ -28,10 +28,10 @@ New to abap2UI5? Start at [Basics](#basics), then the
 
 ## The learning path
 
-The **134 ready-to-run samples** the README leads with, and the
+The **135 ready-to-run samples** the README leads with, and the
 overview app lists: cloud-ready, downportable, plain OpenUI5 1.71. Each adds
 one idea. With the 10 helper apps they call and the
-overview app itself, that is 145 apps on every branch.
+overview app itself, that is 146 apps on every branch.
 
 [AI](#ai) · [Basics](#basics) · [Binding](#binding) · [Browser](#browser) · [Control Behaviour](#control-behaviour) · [CSS](#css) · [Device](#device) · [Event](#event) · [File](#file) · [Focus](#focus) · [Formatter](#formatter) · [Grid Table](#grid-table) · [Hash](#hash) · [List](#list) · [Menu](#menu) · [Message](#message) · [Navigation](#navigation) · [Nested View](#nested-view) · [Popover](#popover) · [Popup](#popup) · [Scroll](#scroll) · [Table](#table) · [Templating](#templating) · [Timer](#timer) · [Tree](#tree)
 
@@ -113,6 +113,7 @@ overview app itself, that is 145 apps on every branch.
 | Sample | Class |
 |---|---|
 | Camera, Take Photos (C)<br>Takes a photo with the device camera, front or back, and hands the picture to the backend.<br><sub>camera photo picture webcam capture facing mode _bind_path</sub><br><sub>docs: [cookbook/device_capabilities/camera](https://abap2ui5.github.io/docs/cookbook/device_capabilities/camera)</sub> | [`Z2UI5_CL_SMP_APP_306`](src/z2ui5_cl_smp_app_306.clas.abap) |
+| Content Density, Cozy for Touch and Scanners (A)<br>Switches the whole page between compact and cozy content density from the backend - cozy gives buttons, inputs and table rows the touch size a handheld scanner or a tablet needs.<br><sub>density cozy compact touch scanner handheld tablet set_content_density</sub> | [`Z2UI5_CL_SMP_APP_548`](src/z2ui5_cl_smp_app_548.clas.abap) |
 | Device Model: Phone, Tablet, Desktop (A)<br>Reads the sap.ui.Device model - phone, tablet or desktop, orientation and resize - so a view can react to the device it is on.<br><sub>sap.ui.device responsive orientation resize media model popup_close popup_display</sub><br><sub>docs: [cookbook/model/device_model](https://abap2ui5.github.io/docs/cookbook/model/device_model), [cookbook/device_capabilities/info](https://abap2ui5.github.io/docs/cookbook/device_capabilities/info)</sub> | [`Z2UI5_CL_SMP_APP_445`](src/z2ui5_cl_smp_app_445.clas.abap) |
 | Frontend Info: UI5 Version, Theme, OS, Browser<br>Asks the frontend what it is: UI5 version, theme, operating system, browser and user agent, in one call.<br><sub>client info ui5 version theme os user agent device cs_device browser orientation constants</sub><br><sub>docs: [cookbook/device_capabilities/info](https://abap2ui5.github.io/docs/cookbook/device_capabilities/info)</sub> | [`Z2UI5_CL_SMP_APP_122`](src/z2ui5_cl_smp_app_122.clas.abap) |
 | Geolocation from the Browser (C)<br>Asks the browser for the device's position - latitude, longitude and altitude - and what happens when the user says no.<br><sub>gps position latitude longitude altitude location</sub><br><sub>docs: [cookbook/device_capabilities/geolocation](https://abap2ui5.github.io/docs/cookbook/device_capabilities/geolocation)</sub> | [`Z2UI5_CL_SMP_APP_120`](src/z2ui5_cl_smp_app_120.clas.abap) |
