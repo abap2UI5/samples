@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { slugify, anchors } from '../lib/doc-anchors.mjs';
-import { abapLiteral, chunkLiteral, rewriteCatalog, MAX_LINE } from '../lib/catalog-block.mjs';
+import { abapLiteral, chunkLiteral, rewriteCatalog, MAX_LINE, STATEMENT_BUDGET } from '../lib/catalog-block.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -122,9 +122,28 @@ test('catalog-block: the block ends at the ENDMETHOD, not at the first ") )." a 
 
 test('catalog-block: anything else in get_catalog( ) is refused rather than overwritten', () => {
   assert.throws(() => rewriteCatalog(CLASS.replace('\n    result = VALUE #(', '\n    DATA x TYPE i.\n    result = VALUE #('), [tile()]),
-    /exactly one result = VALUE/);
+    /only the generated result = VALUE/);
   assert.throws(() => rewriteCatalog(CLASS.replace('METHOD get_catalog.', 'METHOD get_tiles.'), [tile()]),
     /no METHOD get_catalog/);
+});
+
+test('catalog-block: one statement per group, none longer than the system accepts', () => {
+  // 28 kilobytes is the system's limit for one statement (abaplint parser_error "Statement too long")
+  const list = [];
+  for (let g = 0; g < 3; g++) {
+    for (let i = 0; i < 120; i++) {
+      list.push(tile({ group: `G${g}`, app: `z2ui5_cl_smp_app_${g}${String(i).padStart(3, '0')}`, keywords: 'k'.repeat(200) }));
+    }
+  }
+  const once = rewriteCatalog(CLASS, list);
+  assert.equal(rewriteCatalog(once, list), once, 'idempotent over several statements');
+  const body = once.slice(once.indexOf('METHOD get_catalog.'), once.indexOf('ENDMETHOD.'));
+  const statements = body.split(/\) \)\.\n/).slice(0, -1);
+  assert.ok(statements.length > 3, `${statements.length} statements for 3 groups of 120 long tiles`);
+  for (const s of statements) assert.ok(s.trim().replace(/\s+/g, ' ').length <= STATEMENT_BUDGET + 300, 'under the budget');
+  assert.equal((body.match(/result = VALUE #\( BASE result\n/g) || []).length, statements.length - 1);
+  assert.equal(once.match(/app = `cl_smp_app_\d+`/g).length, list.length, 'every tile written once');
+  assert.ok(once.includes(' ) ).\n\n    result = VALUE #( BASE result\n      ( group = `G1`'), 'a new group starts a new statement');
 });
 
 /* ------------------------------------------------ downport-fixes.mjs */

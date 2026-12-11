@@ -668,18 +668,19 @@ stages of `scripts/lib/learning-path.json`, through
 `scripts/lib/learning-path.mjs`, the one reader `generate-catalogue.mjs` uses
 too; the literal itself is `scripts/lib/catalog-block.mjs`, which doubles a
 backtick in any value and replaces the whole body of `get_catalog( )` up to its
-`ENDMETHOD` - so that method holds the one generated statement and nothing
-else) and how it is written as a table row (`generate-samples-md.mjs`).
+`ENDMETHOD` - so that method holds the generated statements and nothing
+else: one `result = VALUE #( ... ).` per learning-path group, every one after
+the first with `BASE result`, because abaplint reports a statement over
+28,000 condensed characters as `parser_error` "Statement too long" (since
+2.120.128 - the 28 KB a 7.40 kernel enforces) and the whole catalogue as one
+`VALUE #( )` passed that)
+and how it is written as a table row (`generate-samples-md.mjs`).
 
 ### Tile schema
 
-One row per app, and **every row names every field** - `intro` is the
-stage's blurb on the first tile of a group and `` intro = `` `` on every
-other, `keywords` is written empty if a class ever lacks the comment line. A
-row that leaves a field out is initial there on 7.40+, but the 702 branch is
-the abaplint downport, which builds every row of a `VALUE` in one work area
-it never clears - a left-out `intro` repeated the first tile's blurb under
-every tile of its group (§10, VALUE #( ) formatting):
+One row per app - `intro` is the stage's blurb on the first tile of a group
+and `` intro = `` `` on every other, `keywords` is written empty if a class
+ever lacks the comment line:
 
 ```abap
 ( group = `<stage title>` header = `<display title>` sub = `<short description>` keywords = `<extra search terms>` intro = `<stage blurb, first tile of the group only>` path = `<folder>` app = `<class name without z2ui5_, lowercase>` )
@@ -1691,16 +1692,6 @@ t_products = VALUE #(
     weight_measure = `4.2`
     weight_unit    = `KG` ) ).
 ```
-
-**A later row names every component an earlier row set**, with an empty
-value (`` `` ``, `0`, `abap_false`, `VALUE #( )`) where it has none - an empty
-row `( )` after a filled one included. On 7.40+ a left-out component is
-initial; on the `702` branch, which is the abaplint downport, every row of a
-`VALUE` is built in one work area that is never cleared, so the row inherits
-the previous row's value - silently, nothing reports it. The upstream fix is
-tracked in abap2UI5's backlog (`abaplint-downport-value-row-not-cleared`);
-until it ships and is pinned, spell the components out. `FOR` rows and rows
-that all assign the same components are not affected.
 
 ---
 
