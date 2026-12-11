@@ -110,11 +110,10 @@ export function rewriteCatalog(text, list, file = 'the overview class') {
   };
   const lit = (value) => `\`${abapLiteral(value)}\``;
   /* Every row names every component, `keywords` and `intro` included when
-   * they are empty. A row that leaves one out is initial there on 7.40+, but
-   * the abaplint downport builds all rows of a VALUE in one work area that it
-   * never clears, so on the 702 branch the left-out `intro` kept the previous
-   * tile's - the first tile's blurb repeated under every tile of its group
-   * (abap2UI5 backlog: abaplint-downport-value-row-not-cleared). */
+   * they are empty - one shape for every tile. (It also guarded against a
+   * downport that built all rows in one work area without clearing it; the
+   * downport clears between rows from abaplint 2.120.70 on, abaplint/abaplint
+   * #4377.) */
   const rows = list.map((t) => {
     const one = `${indent}( group = ${lit(t.group)} header = ${lit(t.header)} sub = ${lit(t.sub)} keywords = ${lit(t.keywords || '')} intro = \`\` path = ${lit(t.path)} app = ${lit(unprefixed(t.app))} )`;
     // the blurb is a paragraph, never on the one-line shape
