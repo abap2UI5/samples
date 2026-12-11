@@ -753,7 +753,9 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         intro = ``
         path = `src` app = `cl_smp_app_496` )
       ( group = `Start here` header = `Basics VI` sub = `Unit Tests for the App Logic` keywords = `unit test abapunit testclasses assert testable logic method` intro = `` path = `src` app = `cl_smp_app_503` )
-      ( group = `Start here` header = `Basics VII` sub = `Translatable Texts (Text Elements)` keywords = `translation i18n text element text symbol textpool language message class multi language` intro = `` path = `src` app = `cl_smp_app_519` )
+      ( group = `Start here` header = `Basics VII` sub = `Translatable Texts (Text Elements)` keywords = `translation i18n text element text symbol textpool language message class multi language` intro = `` path = `src` app = `cl_smp_app_519` ) ).
+
+    result = VALUE #( BASE result
       ( group = `Get your data on screen` header = `Binding`
         sub = `A View Built From RTTI, No Field Named`
         keywords = `rtti generic view runtime columns get_components describe_by_data no field name itab structure column cell binding`
@@ -791,7 +793,9 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         sub = `Metadata-Driven Table and Form`
         keywords = `xml templating xmlpreprocessor template:repeat template:if template:elseif template:with meta model metamodel metadata driven dynamic columns form nested repeat startindex length _bind_path`
         intro = ``
-        path = `src` app = `cl_smp_app_173` )
+        path = `src` app = `cl_smp_app_173` ) ).
+
+    result = VALUE #( BASE result
       ( group = `Show many rows` header = `Grid Table`
         sub = `10,000 Rows in Pages, Search and Sort on Server`
         keywords = `large table paging pages page buttons first previous next last offset skip top up to rows link grid table lazy loading odata server sort server filter search 10000 rows`
@@ -843,7 +847,9 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       ( group = `Show many rows` header = `Tree` sub = `Drag and Drop Nodes (A,C)` keywords = `dnd move node hierarchy binding context` intro = `` path = `src` app = `cl_smp_app_461` )
       ( group = `Show many rows` header = `Tree` sub = `Editable Nodes with CustomTreeItem (C)` keywords = `customtreeitem rename input binding write back` intro = `` path = `src` app = `cl_smp_app_463` )
       ( group = `Show many rows` header = `Tree` sub = `Inside a Dialog (C)` keywords = `popup expand state hierarchy nodes popup_display` intro = `` path = `src` app = `cl_smp_app_462` )
-      ( group = `Show many rows` header = `Tree` sub = `Nested ABAP Table in a sap.m.Tree` keywords = `hierarchy nodes nested json items` intro = `` path = `src` app = `cl_smp_app_460` )
+      ( group = `Show many rows` header = `Tree` sub = `Nested ABAP Table in a sap.m.Tree` keywords = `hierarchy nodes nested json items` intro = `` path = `src` app = `cl_smp_app_460` ) ).
+
+    result = VALUE #( BASE result
       ( group = `Talk to the user` header = `AI`
         sub = `Chat Assistant with FeedInput and FeedListItem (A)`
         keywords = `ai llm chat assistant chatbot prompt conversation feedinput feedlistitem busy start_timer`
@@ -912,7 +918,9 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         sub = `Ways to Open a Dialog (A)`
         keywords = `dialog sub app destroy rerender background view popup_display popup_destroy view_destroy nav_app_call popup_close`
         intro = ``
-        path = `src` app = `cl_smp_app_012` )
+        path = `src` app = `cl_smp_app_012` ) ).
+
+    result = VALUE #( BASE result
       ( group = `Move through the app` header = `Focus`
         sub = `Focus a Table Cell by Column and Row (A)`
         keywords = `table cell column row aggregation set_focus`
@@ -953,7 +961,9 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       ( group = `Move through the app` header = `Scroll` sub = `Scroll a Control into View (A)` keywords = `scroll_into_view control id validation jump` intro = `` path = `src` app = `cl_smp_app_363` )
       ( group = `Move through the app` header = `Scroll` sub = `Scroll to a Pixel Position (A)` keywords = `position pixel scroll_to restore refresh toolbar` intro = `` path = `src` app = `cl_smp_app_362` )
       ( group = `Move through the app` header = `Timer` sub = `Progress Indicator during a Backend Call (A)` keywords = `progressindicator busy wait long running backend start_timer _bind_path` intro = `` path = `src` app = `cl_smp_app_064` )
-      ( group = `Move through the app` header = `Timer` sub = `Refresh the View Every n Seconds (A)` keywords = `interval polling auto refresh follow_up_action seconds start_timer` intro = `` path = `src` app = `cl_smp_app_028` )
+      ( group = `Move through the app` header = `Timer` sub = `Refresh the View Every n Seconds (A)` keywords = `interval polling auto refresh follow_up_action seconds start_timer` intro = `` path = `src` app = `cl_smp_app_028` ) ).
+
+    result = VALUE #( BASE result
       ( group = `Reach outside the view` header = `Browser`
         sub = `Copy to Clipboard (A)`
         keywords = `clipboard paste copy text area clipboard_copy`

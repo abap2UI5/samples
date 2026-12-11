@@ -17,13 +17,30 @@
  *   - The block used to end at the first `) ).` after `result = VALUE #(` -
  *     a text search that any tile text holding `) ).` cut short, leaving the
  *     rest of the old block behind as garbage. The end is now structural: the
- *     ENDMETHOD of get_catalog( ), whose body is that one statement.
+ *     ENDMETHOD of get_catalog( ), whose body is nothing but the generated
+ *     statements.
+ *
+ * And one limit is the system's, not this module's: a 7.40 kernel refused a
+ * statement of about 40,000 condensed characters ("The length of the current
+ * statement is greater than the allowed maximum length of 28 kilobytes",
+ * measured in abap2UI5/samples-controls), and abaplint reports every statement
+ * over 28,000 condensed characters as parser_error "Statement too long" since
+ * 2.120.128, at every syntax version. The catalogue passed that as one
+ * VALUE #( ) of 135 tiles (32,287 characters), so the rows are written as one
+ * statement per learning-path group - `result = VALUE #( ... ).` for the
+ * first, `result = VALUE #( BASE result ... ).` after it - and a group that
+ * alone outgrows STATEMENT_BUDGET is cut into several.
  */
 import { markersLine } from './markers.mjs';
 
 // ABAP sources are limited to 255 characters per line — longer lines break
 // the abapGit import ("Literals across more than one line are not allowed")
 export const MAX_LINE = 255;
+
+// abaplint refuses a statement longer than 28,000 characters (condensed:
+// every run of blanks and line breaks one blank); one statement of the
+// catalogue stays well below that
+export const STATEMENT_BUDGET = 20000;
 
 /** A value as the inside of an ABAP backtick literal: a backtick doubled. */
 export const abapLiteral = (value) => String(value).replace(/`/g, '``');
@@ -75,7 +92,7 @@ export function rewriteCatalog(text, list, file = 'the overview class') {
   const open = body.indexOf('result = VALUE #(');
   if (open === -1) throw new Error(`no VALUE block in get_catalog( ) of ${file}`);
   if (body.slice(0, open).trim() !== '' || !/\) \)\.\s*$/.test(body)) {
-    throw new Error(`get_catalog( ) in ${file} is no longer exactly one result = VALUE #( ... ) ). statement - `
+    throw new Error(`get_catalog( ) in ${file} no longer holds only the generated result = VALUE #( ... ) ). statements - `
       + 'it is generated, nothing else belongs in that method');
   }
 
@@ -111,10 +128,25 @@ export function rewriteCatalog(text, list, file = 'the overview class') {
       `${fieldIndent}path = ${lit(t.path)} app = ${lit(unprefixed(t.app))} )`,
     ].join('\n');
   });
-  // the last row additionally closes the constructor + statement
-  rows[rows.length - 1] += ' ).';
-
-  const block = `result = VALUE #(\n${rows.join('\n')}`;
+  /* One statement per learning-path group, and a new one inside a group
+   * before it outgrows STATEMENT_BUDGET (the length is counted condensed, the
+   * way abaplint measures it). Each statement's last row closes it. */
+  const condensed = (row) => row.trim().replace(/\s+/g, ' ').length + 1;
+  const statements = [];
+  let current = null;
+  rows.forEach((row, i) => {
+    const size = condensed(row);
+    if (!current || list[i].group !== list[i - 1].group || current.size + size > STATEMENT_BUDGET) {
+      current = { rows: [], size: 0 };
+      statements.push(current);
+    }
+    current.rows.push(row);
+    current.size += size;
+  });
+  const block = statements.map((statement, i) => {
+    const head = i === 0 ? 'result = VALUE #(' : `${indent.slice(2)}result = VALUE #( BASE result`;
+    return `${head}\n${statement.rows.join('\n')} ).`;
+  }).join('\n\n');
   // what followed the statement (the blank line before ENDMETHOD) stays
   const tail = body.match(/\) \)\.(\s*)$/)[1];
   let next = text.slice(0, bodyStart) + body.slice(0, open) + block + tail + text.slice(bodyEnd);

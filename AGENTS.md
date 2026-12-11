@@ -668,8 +668,13 @@ stages of `scripts/lib/learning-path.json`, through
 `scripts/lib/learning-path.mjs`, the one reader `generate-catalogue.mjs` uses
 too; the literal itself is `scripts/lib/catalog-block.mjs`, which doubles a
 backtick in any value and replaces the whole body of `get_catalog( )` up to its
-`ENDMETHOD` - so that method holds the one generated statement and nothing
-else) and how it is written as a table row (`generate-samples-md.mjs`).
+`ENDMETHOD` - so that method holds the generated statements and nothing
+else: one `result = VALUE #( ... ).` per learning-path group, every one after
+the first with `BASE result`, because abaplint reports a statement over
+28,000 condensed characters as `parser_error` "Statement too long" (since
+2.120.128 - the 28 KB a 7.40 kernel enforces) and the whole catalogue as one
+`VALUE #( )` passed that)
+and how it is written as a table row (`generate-samples-md.mjs`).
 
 ### Tile schema
 
