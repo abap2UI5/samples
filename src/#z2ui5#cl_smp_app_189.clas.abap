@@ -1,0 +1,106 @@
+" @keywords cursor enter tab next field form set_focus
+" @summary Moves the cursor to the next Input when Enter is pressed - the fast entry a form needs.
+" @docs https://abap2ui5.github.io/docs/cookbook/browser_interaction/focus
+CLASS /z2ui5/cl_smp_app_189 DEFINITION PUBLIC.
+
+  PUBLIC SECTION.
+    INTERFACES /z2ui5/if_app.
+
+    DATA one   TYPE string.
+    DATA two   TYPE string.
+    DATA three TYPE string.
+
+  PROTECTED SECTION.
+    DATA client TYPE REF TO /z2ui5/if_client.
+
+    METHODS view_display.
+    METHODS on_event.
+
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+CLASS /z2ui5/cl_smp_app_189 IMPLEMENTATION.
+
+  METHOD /z2ui5/if_app~main.
+
+    me->client = client.
+    IF client->check_on_init( ).
+
+      view_display( ).
+      client->follow_up_action(
+          val   = /z2ui5/if_client=>cs_event-set_focus
+          t_arg = VALUE #( ( `IdOne` ) ) ).
+
+    ELSEIF client->check_on_navigated( ).
+      view_display( ).
+    ELSEIF client->check_on_event( ).
+      on_event( ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD view_display.
+
+    DATA(page) = /z2ui5/cl_ui5_view_builder=>factory(
+        )->ele( n = `View` ns = `mvc`
+            )->a( n = `displayBlock` v = `true`
+            )->a( n = `height`       v = `100%`
+            )->a( n = `xmlns`        v = `sap.m`
+            )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
+            )->a( n = `xmlns:form`   v = `sap.ui.layout.form`
+            )->ele( `Shell`
+                )->ele( `Page`
+                    )->a( n = `title`          v = `abap2UI5 - Focus - Jump to the Next Input on Enter`
+                    )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
+                    )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
+
+    page->tag( `MessageStrip`
+        )->a( n = `text`     v = `Pressing Enter in an input field jumps the cursor to the next one via the set_focus follow-up action.`
+        )->a( n = `type`     v = `Information`
+        )->a( n = `showIcon` b = abap_true
+        )->a( n = `class`    v = `sapUiSmallMargin` ).
+
+    page->ele( n = `SimpleForm` ns = `form`
+        )->a( n = `editable` b = abap_true
+        )->ele( n = `content` ns = `form`
+            )->tag( `Label`
+                )->a( n = `text` v = `One (Press Enter)`
+            )->tag( `Input`
+                )->a( n = `id`     v = `IdOne`
+                )->a( n = `value`  v = client->_bind( one )
+                )->a( n = `submit` v = client->_event( `one_enter` )
+            )->tag( `Label`
+                )->a( n = `text` v = `Two`
+            )->tag( `Input`
+                )->a( n = `id`     v = `IdTwo`
+                )->a( n = `value`  v = client->_bind( two )
+                )->a( n = `submit` v = client->_event( `two_enter` )
+            )->tag( `Label`
+                )->a( n = `text` v = `Three`
+            )->tag( `Input`
+                )->a( n = `id`    v = `IdThree`
+                )->a( n = `value` v = client->_bind( three ) ).
+
+    client->view_display( page->stringify( ) ).
+
+  ENDMETHOD.
+
+
+  METHOD on_event.
+
+    CASE client->get_event( ).
+      WHEN `one_enter`.
+        client->follow_up_action(
+            val   = /z2ui5/if_client=>cs_event-set_focus
+            t_arg = VALUE #( ( `IdTwo` ) ) ).
+      WHEN `two_enter`.
+        client->follow_up_action(
+            val   = /z2ui5/if_client=>cs_event-set_focus
+            t_arg = VALUE #( ( `IdThree` ) ) ).
+    ENDCASE.
+
+  ENDMETHOD.
+
+ENDCLASS.
