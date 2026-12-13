@@ -14,7 +14,7 @@ CLASS z2ui5_cl_smp_app_546 DEFINITION PUBLIC.
         stock    TYPE i,
         selected TYPE abap_bool,
       END OF ty_s_product.
-    TYPES ty_t_product TYPE STANDARD TABLE OF ty_s_product WITH EMPTY KEY.
+    TYPES ty_t_product TYPE STANDARD TABLE OF ty_s_product WITH DEFAULT KEY.
 
     "! the rows loaded so far - exactly what the browser shows
     DATA t_product TYPE ty_t_product.
@@ -62,22 +62,22 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       load( skip = 0
             top  = 200 ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( `MORE` ).
+    ELSEIF client->check_on_event( `MORE` ) IS NOT INITIAL.
       on_more( ).
-    ELSEIF client->check_on_event( `SEARCH` ).
+    ELSEIF client->check_on_event( `SEARCH` ) IS NOT INITIAL.
       on_search( ).
-    ELSEIF client->check_on_event( `SORT` ).
+    ELSEIF client->check_on_event( `SORT` ) IS NOT INITIAL.
       on_sort( ).
-    ELSEIF client->check_on_event( `ORDER` ).
+    ELSEIF client->check_on_event( `ORDER` ) IS NOT INITIAL.
       on_order( ).
-    ELSEIF client->check_on_event( `DETAILS` ).
+    ELSEIF client->check_on_event( `DETAILS` ) IS NOT INITIAL.
       on_details( ).
     ENDIF.
 
@@ -86,13 +86,16 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA table TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc` ).
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Table - 10,000 Rows, More on Demand, Server Search and Sort`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -108,7 +111,7 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(table) = page->ele( `Table`
+    table = page->ele( `Table`
         )->a( n = `id`               v = `products`
         )->a( n = `items`            v = client->_bind( t_product )
         " growing only lifts the 100 rows a list binding shows; the threshold
@@ -238,7 +241,9 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
     DATA t_hit TYPE ty_t_product.
 
     " WHERE: the search
-    LOOP AT t_db INTO DATA(s_db).
+    DATA s_db LIKE LINE OF t_db.
+    DATA temp1 TYPE xsdboolean.
+    LOOP AT t_db INTO s_db.
       IF check_match( s_db ) = abap_true.
         INSERT s_db INTO TABLE t_hit.
       ENDIF.
@@ -263,7 +268,8 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
       ENDIF.
       INSERT s_db INTO TABLE t_product.
     ENDLOOP.
-    more = xsdbool( lines( t_product ) < total ).
+    temp1 = boolc( lines( t_product ) < total ).
+    more = temp1.
 
   ENDMETHOD.
 
@@ -271,7 +277,9 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
   METHOD check_match.
 
     " the search field: the name contains the query
-    result = xsdbool( search IS INITIAL OR to_upper( s_product-name ) CS to_upper( search ) ).
+    DATA temp2 TYPE xsdboolean.
+    temp2 = boolc( search IS INITIAL OR to_upper( s_product-name ) CS to_upper( search ) ).
+    result = temp2.
 
   ENDMETHOD.
 
@@ -279,8 +287,17 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
   METHOD selection_save.
 
     " the database row of a product is its id - the rows were built that way
-    LOOP AT t_product INTO DATA(s_product).
-      t_db[ s_product-id ]-selected = s_product-selected.
+    DATA s_product LIKE LINE OF t_product.
+      FIELD-SYMBOLS <temp1> LIKE LINE OF t_db.
+      DATA temp2 LIKE sy-tabix.
+    LOOP AT t_product INTO s_product.
+      temp2 = sy-tabix.
+      READ TABLE t_db INDEX s_product-id ASSIGNING <temp1>.
+      sy-tabix = temp2.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      <temp1>-selected = s_product-selected.
     ENDLOOP.
 
   ENDMETHOD.
@@ -290,12 +307,24 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
 
     " the event names the row as the browser shows it - and t_product IS
     " what the browser shows, so the position is the row
-    DATA(position) = CONV i( client->get_event_arg( ) ) + 1.
+    DATA temp3 TYPE i.
+    DATA position TYPE i.
+    DATA s_product LIKE LINE OF t_product.
+    FIELD-SYMBOLS <temp1> LIKE LINE OF t_product.
+    DATA temp2 LIKE sy-tabix.
+    temp3 = client->get_event_arg( ).
+    position = temp3 + 1.
     IF position > lines( t_product ).
       RETURN.
     ENDIF.
 
-    DATA(s_product) = t_product[ position ].
+    temp2 = sy-tabix.
+    READ TABLE t_product INDEX position ASSIGNING <temp1>.
+    sy-tabix = temp2.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    s_product = <temp1>.
     client->message_box_display( |{ s_product-name } - row { position } of the list: | &&
                                  |{ s_product-category }, { s_product-price } EUR, { s_product-stock } in stock.| ).
 
@@ -309,8 +338,9 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
     " the user ticked, whatever the search and the sort showed since
     DATA count TYPE i.
     DATA amount TYPE p LENGTH 15 DECIMALS 2.
+    DATA s_product LIKE LINE OF t_db.
     selection_save( ).
-    LOOP AT t_db INTO DATA(s_product) WHERE selected = abap_true.
+    LOOP AT t_db INTO s_product WHERE selected = abap_true.
       count = count + 1.
       amount = amount + s_product-price.
     ENDLOOP.
@@ -326,20 +356,79 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
 
   METHOD model_init.
 
-    DATA(t_adjective) = VALUE string_table( ( `Compact` ) ( `Classic` ) ( `Smart` ) ( `Ultra` ) ( `Eco` )
-                                            ( `Pro` ) ( `Mini` ) ( `Rugged` ) ( `Silent` ) ( `Wireless` ) ).
-    DATA(t_noun) = VALUE string_table( ( `Notebook` ) ( `Monitor` ) ( `Keyboard` ) ( `Mouse` ) ( `Printer` )
-                                       ( `Headset` ) ( `Router` ) ( `Webcam` ) ( `Speaker` ) ( `Docking Station` ) ).
-    DATA(t_category) = VALUE string_table( ( `Computers` ) ( `Displays` ) ( `Accessories` ) ( `Office` ) ( `Network` ) ).
+    DATA temp4 TYPE string_table.
+    DATA t_adjective LIKE temp4.
+    DATA temp6 TYPE string_table.
+    DATA t_noun LIKE temp6.
+    DATA temp8 TYPE string_table.
+    DATA t_category LIKE temp8.
+      DATA index LIKE sy-index.
+      DATA temp10 TYPE z2ui5_cl_smp_app_546=>ty_s_product.
+      FIELD-SYMBOLS <temp3> LIKE LINE OF t_adjective.
+      DATA temp5 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp1> LIKE LINE OF t_noun.
+      DATA temp2 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp6> LIKE LINE OF t_category.
+      DATA temp7 LIKE sy-tabix.
+    CLEAR temp4.
+    INSERT `Compact` INTO TABLE temp4.
+    INSERT `Classic` INTO TABLE temp4.
+    INSERT `Smart` INTO TABLE temp4.
+    INSERT `Ultra` INTO TABLE temp4.
+    INSERT `Eco` INTO TABLE temp4.
+    INSERT `Pro` INTO TABLE temp4.
+    INSERT `Mini` INTO TABLE temp4.
+    INSERT `Rugged` INTO TABLE temp4.
+    INSERT `Silent` INTO TABLE temp4.
+    INSERT `Wireless` INTO TABLE temp4.
+    t_adjective = temp4.
+    CLEAR temp6.
+    INSERT `Notebook` INTO TABLE temp6.
+    INSERT `Monitor` INTO TABLE temp6.
+    INSERT `Keyboard` INTO TABLE temp6.
+    INSERT `Mouse` INTO TABLE temp6.
+    INSERT `Printer` INTO TABLE temp6.
+    INSERT `Headset` INTO TABLE temp6.
+    INSERT `Router` INTO TABLE temp6.
+    INSERT `Webcam` INTO TABLE temp6.
+    INSERT `Speaker` INTO TABLE temp6.
+    INSERT `Docking Station` INTO TABLE temp6.
+    t_noun = temp6.
+    CLEAR temp8.
+    INSERT `Computers` INTO TABLE temp8.
+    INSERT `Displays` INTO TABLE temp8.
+    INSERT `Accessories` INTO TABLE temp8.
+    INSERT `Office` INTO TABLE temp8.
+    INSERT `Network` INTO TABLE temp8.
+    t_category = temp8.
 
     DO 10000 TIMES.
-      DATA(index) = sy-index.
-      INSERT VALUE #(
-          id       = index
-          name     = |{ t_adjective[ ( index MOD 10 ) + 1 ] } { t_noun[ ( ( index DIV 10 ) MOD 10 ) + 1 ] } { index }|
-          category = t_category[ ( index MOD 5 ) + 1 ]
-          price    = ( ( index * 7919 ) MOD 100000 ) / 100
-          stock    = ( index * 31 ) MOD 500 ) INTO TABLE t_db.
+      index = sy-index.
+      CLEAR temp10.
+      temp10-id = index.
+      temp5 = sy-tabix.
+      READ TABLE t_adjective INDEX ( index MOD 10 ) + 1 ASSIGNING <temp3>.
+      sy-tabix = temp5.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp2 = sy-tabix.
+      READ TABLE t_noun INDEX ( ( index DIV 10 ) MOD 10 ) + 1 ASSIGNING <temp1>.
+      sy-tabix = temp2.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp10-name = |{ <temp3> } { <temp1> } { index }|.
+      temp7 = sy-tabix.
+      READ TABLE t_category INDEX ( index MOD 5 ) + 1 ASSIGNING <temp6>.
+      sy-tabix = temp7.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp10-category = <temp6>.
+      temp10-price = ( ( index * 7919 ) MOD 100000 ) / 100.
+      temp10-stock = ( index * 31 ) MOD 500.
+      INSERT temp10 INTO TABLE t_db.
     ENDDO.
 
   ENDMETHOD.

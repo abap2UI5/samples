@@ -26,7 +26,7 @@ CLASS z2ui5_cl_smp_app_000 DEFINITION PUBLIC.
         path     TYPE string,
         app      TYPE string,
       END OF ty_s_tile.
-    TYPES ty_t_tile TYPE STANDARD TABLE OF ty_s_tile WITH EMPTY KEY.
+    TYPES ty_t_tile TYPE STANDARD TABLE OF ty_s_tile WITH DEFAULT KEY.
 
   PROTECTED SECTION.
     TYPES:
@@ -35,7 +35,7 @@ CLASS z2ui5_cl_smp_app_000 DEFINITION PUBLIC.
         base  TYPE string,
         width TYPE i,
       END OF ty_s_block.
-    TYPES ty_t_block TYPE STANDARD TABLE OF ty_s_block WITH EMPTY KEY.
+    TYPES ty_t_block TYPE STANDARD TABLE OF ty_s_block WITH DEFAULT KEY.
 
     " sap.ui.core.IconColor knows no blue - Positive, Critical, Negative and
     " Neutral are the semantic four - so the interactive icons of the header
@@ -212,12 +212,12 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       view_display( ).
       focus_search( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
 
       " focus first, scroll second: focusing a control can scroll it into view,
       " and the restored scroll position is the one that must survive
@@ -225,7 +225,7 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       scroll_restore( ).
       view_display( ).
 
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -268,14 +268,16 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
     DATA li_app TYPE REF TO z2ui5_if_app.
 
     " a tile and a header button name the class without the prefix
-    DATA(name) = to_upper( |{ own_prefix( ) }{ classname }| ).
+    DATA name TYPE string.
+        DATA error TYPE REF TO cx_root.
+    name = to_upper( |{ own_prefix( ) }{ classname }| ).
 
     TRY.
         CREATE OBJECT li_app TYPE (name).
-        s_scroll = CORRESPONDING #( client->get( )-s_scroll-main ).
+        MOVE-CORRESPONDING client->get( )-s_scroll-main TO s_scroll.
         client->nav_app_call( li_app ).
 
-      CATCH cx_root INTO DATA(error) ##CATCH_ALL.
+      CATCH cx_root INTO error.
         " a press that does nothing at all is the worst answer this page can
         " give, and it is what the silent catch here used to produce. The class
         " name is dynamic, so only the running system knows why it did not
@@ -291,37 +293,69 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
   METHOD focus_search.
 
+    DATA temp1 TYPE string_table.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 LIKE LINE OF temp1.
+    CLEAR temp1.
+    INSERT `search` INTO TABLE temp1.
+    temp2 = |{ strlen( search ) }|.
+    INSERT temp2 INTO TABLE temp1.
+    temp3 = |{ strlen( search ) }|.
+    INSERT temp3 INTO TABLE temp1.
     client->follow_up_action(
         val   = z2ui5_if_client=>cs_event-set_focus
-        t_arg = VALUE #( ( `search` )
-                         ( |{ strlen( search ) }| )
-                         ( |{ strlen( search ) }| ) ) ).
+        t_arg = temp1 ).
 
   ENDMETHOD.
 
 
   METHOD scroll_restore.
+    DATA temp3 TYPE string_table.
+    DATA temp4 LIKE LINE OF temp3.
+    DATA temp5 LIKE LINE OF temp3.
 
     IF s_scroll-id IS INITIAL.
       RETURN.
     ENDIF.
 
+    CLEAR temp3.
+    INSERT s_scroll-id INTO TABLE temp3.
+    temp4 = |{ s_scroll-y }|.
+    INSERT temp4 INTO TABLE temp3.
+    temp5 = |{ s_scroll-x }|.
+    INSERT temp5 INTO TABLE temp3.
     client->follow_up_action(
         val   = z2ui5_if_client=>cs_event-scroll_to
-        t_arg = VALUE #( ( s_scroll-id )
-                         ( |{ s_scroll-y }| )
-                         ( |{ s_scroll-x }| ) ) ).
+        t_arg = temp3 ).
 
   ENDMETHOD.
 
 
   METHOD view_display.
 
-    DATA(t_catalog_all) = get_catalog( ).
-    DATA(t_catalog) = catalog_filter( t_catalog_all ).
-    DATA(t_blocks) = block_widths( t_catalog ).
+    DATA t_catalog_all TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA t_catalog TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA t_blocks TYPE z2ui5_cl_smp_app_000=>ty_t_block.
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA show_groups TYPE abap_bool.
+    DATA prev_group TYPE string.
+    DATA prev_base TYPE string.
+    DATA tile LIKE LINE OF t_catalog.
+      DATA base TYPE string.
+      DATA new_block LIKE abap_false.
+          DATA head TYPE REF TO z2ui5_cl_ui5_view_builder.
+      DATA tenths TYPE z2ui5_cl_smp_app_000=>ty_s_block-width.
+      FIELD-SYMBOLS <temp6> LIKE LINE OF t_blocks.
+      DATA temp7 LIKE sy-tabix.
+      DATA width TYPE string.
+      DATA temp5 TYPE string.
+      DATA row TYPE REF TO z2ui5_cl_ui5_view_builder.
+    t_catalog_all = get_catalog( ).
+    t_catalog = catalog_filter( t_catalog_all ).
+    t_blocks = block_widths( t_catalog ).
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -331,23 +365,23 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
     " title and back button come with the custom header (render_header), not
     " with the page - a Page renders either its own header or a custom one
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `id` v = `page` ).
 
     render_header( page ).
     render_sub_header( page ).
 
-    DATA(show_groups) = group_titles_needed( t_catalog ).
-    DATA(prev_group) = ``.
-    DATA(prev_base) = ``.
+    show_groups = group_titles_needed( t_catalog ).
+    prev_group = ``.
+    prev_base = ``.
 
-    LOOP AT t_catalog INTO DATA(tile).
+    LOOP AT t_catalog INTO tile.
 
       " a block is the category - the header without its Roman numeral - so
       " Binding I, II and III stand together and a blank line follows them
-      DATA(base) = header_base( tile-header ).
-      DATA(new_block) = abap_false.
+      base = header_base( tile-header ).
+      new_block = abap_false.
 
       IF tile-group <> prev_group.
 
@@ -361,7 +395,7 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
           " carry one by one - including the begin margin the Title never
           " had, which left every heading one rem to the left of the rows,
           " the paragraph and the legend
-          DATA(head) = page->ele( `VBox`
+          head = page->ele( `VBox`
               )->a( n = `class` v = `sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiSmallMarginTop sapUiTinyMarginBottom` ).
 
           head->tag( `Title`
@@ -392,12 +426,21 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       prev_base = base.
 
       " widest header of the block plus roughly one space, in 1/100 em
-      DATA(tenths) = ( t_blocks[ group = tile-group base = base ]-width + 45 ) DIV 10.
-      DATA(width) = |{ tenths DIV 10 }.{ tenths MOD 10 }em|.
-      DATA(row) = page->ele( `HBox`
-          )->a( n = `class`      t = COND #( WHEN new_block = abap_true
-                               THEN `sapUiSmallMarginBegin sapUiSmallMarginTop`
-                               ELSE `sapUiSmallMarginBegin` )
+      temp7 = sy-tabix.
+      READ TABLE t_blocks WITH KEY group = tile-group base = base ASSIGNING <temp6>.
+      sy-tabix = temp7.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      tenths = ( <temp6>-width + 45 ) DIV 10.
+      width = |{ tenths DIV 10 }.{ tenths MOD 10 }em|.
+      IF new_block = abap_true.
+        temp5 = `sapUiSmallMarginBegin sapUiSmallMarginTop`.
+      ELSE.
+        temp5 = `sapUiSmallMarginBegin`.
+      ENDIF.
+      row = page->ele( `HBox`
+          )->a( n = `class`      t = temp5
           )->a( n = `alignItems` v = `Center`
           )->a( n = `wrap`       v = `Wrap` ).
 
@@ -460,11 +503,14 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
     " 3rem. This row used to put a ToolbarSeparator between its two groups and
     " lost the documentation and GitHub icons on 1.71 because of it; the gap
     " now rides on the first icon of the second group (group_start).
-    DATA(bar) = page->ele( `customHeader`
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA left TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA right TYPE REF TO z2ui5_cl_ui5_view_builder.
+    bar = page->ele( `customHeader`
         )->ele( `Bar` ).
 
     " left: what the stock page header would render on its own
-    DATA(left) = bar->ele( `contentLeft` ).
+    left = bar->ele( `contentLeft` ).
 
     left->tag( `Button`
         )->a( n = `press`   v = client->_event_nav_app_leave( )
@@ -478,7 +524,7 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         )->a( n = `level` v = `H2` ).
 
     " right: the sample repositories of the abap2UI5 family, one icon each ...
-    DATA(right) = bar->ele( `contentRight` ).
+    right = bar->ele( `contentRight` ).
 
     header_button( toolbar = right
                    icon    = `sap-icon://lightbulb`
@@ -525,7 +571,8 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
   METHOD render_sub_header.
 
-    DATA(toolbar) = page->ele( `subHeader`
+    DATA toolbar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    toolbar = page->ele( `subHeader`
         )->ele( `OverflowToolbar` ).
 
     " the filter sits in the header, not above the list: it stays in place
@@ -547,7 +594,11 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
     DATA color  TYPE string.
     DATA press  TYPE string.
 
-    DATA(tooltip) = |{ name } - { descr }|.
+    DATA tooltip TYPE string.
+        DATA temp6 TYPE string_table.
+    DATA temp8 TYPE string.
+    DATA css_class LIKE temp8.
+    tooltip = |{ name } - { descr }|.
 
     IF here = abap_true.
 
@@ -590,10 +641,12 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         " the press says what is missing and where to get it (install_display),
         " instead of dropping the user on GitHub without a word
         hint  = |{ tooltip } - not installed on this system|.
+        CLEAR temp6.
+        INSERT class INTO TABLE temp6.
+        INSERT href INTO TABLE temp6.
+        INSERT name INTO TABLE temp6.
         press = client->_event( val   = cs_event-install
-                                t_arg = VALUE #( ( class )
-                                                 ( href )
-                                                 ( name ) ) ).
+                                t_arg = temp6 ).
 
       ENDIF.
 
@@ -607,9 +660,12 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
     " icon id, so install_display( ) can anchor its popover to the icon pressed
     " the wider begin margin is what sets the second group of the row apart -
     " a margin rather than a separator control, see render_header( )
-    DATA(css_class) = COND string( WHEN group_start = abap_true
-                                   THEN `sapUiMediumMarginBegin sapUiTinyMarginEnd`
-                                   ELSE `sapUiTinyMarginBeginEnd` ).
+    IF group_start = abap_true.
+      temp8 = `sapUiMediumMarginBegin sapUiTinyMarginEnd`.
+    ELSE.
+      temp8 = `sapUiTinyMarginBeginEnd`.
+    ENDIF.
+    css_class = temp8.
 
     toolbar->tag( n = `Icon` ns = `core`
         )->a( n = `src`     t = icon
@@ -639,7 +695,8 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
   METHOD install_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
             )->a( n = `xmlns:core` v = `sap.ui.core` ).
@@ -669,10 +726,15 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
     " REDIRECT takes a { URL, NEW_WINDOW } object literal - NEW_WINDOW true is
     " what target="_blank" does on a Link
+    DATA temp9 TYPE string_table.
+    DATA temp8 LIKE LINE OF temp9.
+    CLEAR temp9.
+    INSERT `REDIRECT` INTO TABLE temp9.
+    temp8 = |\{ URL: '{ href }', NEW_WINDOW: true \}|.
+    INSERT temp8 INTO TABLE temp9.
     result = client->follow_up_action(
         val   = z2ui5_if_client=>cs_event-urlhelper
-        t_arg = VALUE #( ( `REDIRECT` )
-                         ( |\{ URL: '{ href }', NEW_WINDOW: true \}| ) ) ).
+        t_arg = temp9 ).
 
   ENDMETHOD.
 
@@ -703,7 +765,8 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
     " that cannot happen says why instead of doing nothing.
     " The name has to be upper case - the repository stores it that way, and
     " the class constants above follow the repository's lower-case spelling rule.
-    DATA(name) = to_upper( val ).
+    DATA name TYPE string.
+    name = to_upper( val ).
 
     TRY.
         cl_abap_classdescr=>describe_by_name( EXPORTING  p_name         = name
@@ -726,7 +789,8 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
     " this class's own name in front of CL_SMP_APP_000. Every class name this
     " app starts or looks up is written without it, because the rename
     " rewrites references and never a literal.
-    DATA(name) = substring_after( val = cl_abap_classdescr=>get_class_name( me ) sub = `=` ).
+    DATA name TYPE string.
+    name = substring_after( val = cl_abap_classdescr=>get_class_name( me ) sub = `=` ).
     result = to_lower( substring_before( val = name sub = `CL_SMP_APP_000` ) ).
 
   ENDMETHOD.
@@ -734,301 +798,1135 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
   METHOD get_catalog.
 
-    result = VALUE #(
-      ( group = `Start here` header = `Basics I`
-        sub = `Hello World, the Smallest App`
-        keywords = `hello world smallest first app minimal start here template`
-        intro = `The ones to read first, in order. One class, one view, one roundtrip - the shape every other sample in this repository grows from, plus the developer tools you will open when something does not render.`
-        path = `src` app = `cl_smp_app_493` )
-      ( group = `Start here` header = `Basics II` sub = `Data Binding: Input and Button` keywords = `binding _bind model attribute value input button roundtrip messagebox serialize` intro = `` path = `src` app = `cl_smp_app_494` )
-      ( group = `Start here` header = `Basics III`
-        sub = `Lifecycle: Init, Event, Navigated`
-        keywords = `lifecycle roundtrip main dispatcher state serialize check_on_init check_on_event check_on_navigated nav_app_call`
-        intro = ``
-        path = `src` app = `cl_smp_app_495` )
-      ( group = `Start here` header = `Basics IV` sub = `Events, Views and Roundtrips` keywords = `roundtrip restart second view uncaught error controller basics check_on_navigated get` intro = `` path = `src` app = `cl_smp_app_004` )
-      ( group = `Start here` header = `Basics V`
-        sub = `The Developer Tools (Ctrl+F12)`
-        keywords = `developer tools devtools ctrl f12 debug inspect payload previous request response view xml view model source code log error adt export`
-        intro = ``
-        path = `src` app = `cl_smp_app_496` )
-      ( group = `Start here` header = `Basics VI` sub = `Unit Tests for the App Logic` keywords = `unit test abapunit testclasses assert testable logic method` intro = `` path = `src` app = `cl_smp_app_503` )
-      ( group = `Start here` header = `Basics VII` sub = `Translatable Texts (Text Elements)` keywords = `translation i18n text element text symbol textpool language message class multi language` intro = `` path = `src` app = `cl_smp_app_519` ) ).
+    DATA temp11 TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA temp12 LIKE LINE OF temp11.
+    DATA temp13 TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA temp14 LIKE LINE OF temp13.
+    DATA temp15 TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA temp16 LIKE LINE OF temp15.
+    DATA temp17 TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA temp18 LIKE LINE OF temp17.
+    DATA temp19 TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA temp20 LIKE LINE OF temp19.
+    DATA temp21 TYPE z2ui5_cl_smp_app_000=>ty_t_tile.
+    DATA temp22 LIKE LINE OF temp21.
+    CLEAR temp11.
+    temp12-group = `Start here`.
+    temp12-header = `Basics I`.
+    temp12-sub = `Hello World, the Smallest App`.
+    temp12-keywords = `hello world smallest first app minimal start here template`.
+    temp12-intro = `The ones to read first, in order. One class, one view, one roundtrip - the shape every other sample in this repository grows from, plus the developer tools you will open when something does not render.`.
+    temp12-path = `src`.
+    temp12-app = `cl_smp_app_493`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-group = `Start here`.
+    temp12-header = `Basics II`.
+    temp12-sub = `Data Binding: Input and Button`.
+    temp12-keywords = `binding _bind model attribute value input button roundtrip messagebox serialize`.
+    temp12-intro = ``.
+    temp12-path = `src`.
+    temp12-app = `cl_smp_app_494`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-group = `Start here`.
+    temp12-header = `Basics III`.
+    temp12-sub = `Lifecycle: Init, Event, Navigated`.
+    temp12-keywords = `lifecycle roundtrip main dispatcher state serialize check_on_init check_on_event check_on_navigated nav_app_call`.
+    temp12-intro = ``.
+    temp12-path = `src`.
+    temp12-app = `cl_smp_app_495`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-group = `Start here`.
+    temp12-header = `Basics IV`.
+    temp12-sub = `Events, Views and Roundtrips`.
+    temp12-keywords = `roundtrip restart second view uncaught error controller basics check_on_navigated get`.
+    temp12-intro = ``.
+    temp12-path = `src`.
+    temp12-app = `cl_smp_app_004`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-group = `Start here`.
+    temp12-header = `Basics V`.
+    temp12-sub = `The Developer Tools (Ctrl+F12)`.
+    temp12-keywords = `developer tools devtools ctrl f12 debug inspect payload previous request response view xml view model source code log error adt export`.
+    temp12-intro = ``.
+    temp12-path = `src`.
+    temp12-app = `cl_smp_app_496`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-group = `Start here`.
+    temp12-header = `Basics VI`.
+    temp12-sub = `Unit Tests for the App Logic`.
+    temp12-keywords = `unit test abapunit testclasses assert testable logic method`.
+    temp12-intro = ``.
+    temp12-path = `src`.
+    temp12-app = `cl_smp_app_503`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-group = `Start here`.
+    temp12-header = `Basics VII`.
+    temp12-sub = `Translatable Texts (Text Elements)`.
+    temp12-keywords = `translation i18n text element text symbol textpool language message class multi language`.
+    temp12-intro = ``.
+    temp12-path = `src`.
+    temp12-app = `cl_smp_app_519`.
+    INSERT temp12 INTO TABLE temp11.
+    result = temp11.
 
-    result = VALUE #( BASE result
-      ( group = `Get your data on screen` header = `Binding`
-        sub = `A View Built From RTTI, No Field Named`
-        keywords = `rtti generic view runtime columns get_components describe_by_data no field name itab structure column cell binding`
-        intro = `How an ABAP field becomes something a user reads and edits: binding an attribute, the types that convert it, formatters, and views built from data rather than written out.`
-        path = `src` app = `cl_smp_app_497` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Currency Amounts (sap.ui.model.type.Currency)` keywords = `amount decimals leading zeros number format _bind_path` intro = `` path = `src` app = `cl_smp_app_067` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Dynamic Table Typed at Runtime (RTTI)` keywords = `generic data reference create data ddic dynamic itab rtti handle selkz` intro = `` path = `src` app = `cl_smp_app_061` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Expression Binding, Types and Composite Parts` keywords = `formatter parts conditional regexp visible enabled syntax _bind_path` intro = `` path = `src` app = `cl_smp_app_027` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Model setSizeLimit for Large Tables (A)` keywords = `combobox jsonmodel size limit large itab 100 entries set_size_limit` intro = `` path = `src` app = `cl_smp_app_071` )
-      ( group = `Get your data on screen` header = `Binding`
-        sub = `Omit Initial Values`
-        keywords = `binding omit initial default property absent omit_initial omit_initial_paths ratingindicator maxvalue enabled boolean`
-        intro = ``
-        path = `src` app = `cl_smp_app_507` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Path Only (_bind_path)` keywords = `binding path only bare path _bind_path expression binding sorter binding info composed raw string` intro = `` path = `src` app = `cl_smp_app_508` )
-      ( group = `Get your data on screen` header = `Binding`
-        sub = `Pre-serialized JSON (json)`
-        keywords = `binding json string spliced model node object array pre-serialized _bind json = abap_true no abap type`
-        intro = ``
-        path = `src` app = `cl_smp_app_509` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Single Table Cell (tab_index)` keywords = `cell input internal table row field level` intro = `` path = `src` app = `cl_smp_app_144` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Structure Fields and INCLUDEs` keywords = `structure component include flat form level` intro = `` path = `src` app = `cl_smp_app_166` )
-      ( group = `Get your data on screen` header = `Binding` sub = `Types for Integer, Decimal, Date and Time` keywords = `type conversion sum amount number field` intro = `` path = `src` app = `cl_smp_app_047` )
-      ( group = `Get your data on screen` header = `Formatter` sub = `ABAP Date and Time Strings (DATS/TIMS)` keywords = `dats tims conversion initial date 00000000 sy-datum _bind_path` intro = `` path = `src` app = `cl_smp_app_450` )
-      ( group = `Get your data on screen` header = `Formatter` sub = `Date Object for the DatePicker` keywords = `datepicker datevalue javascript date object iso _bind_path` intro = `` path = `src` app = `cl_smp_app_457` )
-      ( group = `Get your data on screen` header = `Formatter` sub = `Date Objects for the PlanningCalendar` keywords = `planningcalendar appointment javascript date object iso _bind_path` intro = `` path = `src` app = `cl_smp_app_456` )
-      ( group = `Get your data on screen` header = `Formatter` sub = `Inline Icons in a Text` keywords = `icon glyph placeholder text status expandinlineicons _bind_path` intro = `` path = `src` app = `cl_smp_app_466` )
-      ( group = `Get your data on screen` header = `Formatter` sub = `When Not to Use One: Compute in ABAP` keywords = `no formatter computed backend thin frontend prepare` intro = `` path = `src` app = `cl_smp_app_453` )
-      ( group = `Get your data on screen` header = `Templating`
-        sub = `Dynamic Content in a Nested View`
-        keywords = `xml templating xmlpreprocessor template:repeat meta model metamodel metadata driven dynamic columns nested view nest_view_display re-render refresh _bind_path`
-        intro = ``
-        path = `src` app = `cl_smp_app_176` )
-      ( group = `Get your data on screen` header = `Templating`
-        sub = `Metadata-Driven Table and Form`
-        keywords = `xml templating xmlpreprocessor template:repeat template:if template:elseif template:with meta model metamodel metadata driven dynamic columns form nested repeat startindex length _bind_path`
-        intro = ``
-        path = `src` app = `cl_smp_app_173` ) ).
+    CLEAR temp13.
+    temp13 = result.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `A View Built From RTTI, No Field Named`.
+    temp14-keywords = `rtti generic view runtime columns get_components describe_by_data no field name itab structure column cell binding`.
+    temp14-intro = `How an ABAP field becomes something a user reads and edits: binding an attribute, the types that convert it, formatters, and views built from data rather than written out.`.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_497`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Currency Amounts (sap.ui.model.type.Currency)`.
+    temp14-keywords = `amount decimals leading zeros number format _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_067`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Dynamic Table Typed at Runtime (RTTI)`.
+    temp14-keywords = `generic data reference create data ddic dynamic itab rtti handle selkz`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_061`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Expression Binding, Types and Composite Parts`.
+    temp14-keywords = `formatter parts conditional regexp visible enabled syntax _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_027`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Model setSizeLimit for Large Tables (A)`.
+    temp14-keywords = `combobox jsonmodel size limit large itab 100 entries set_size_limit`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_071`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Omit Initial Values`.
+    temp14-keywords = `binding omit initial default property absent omit_initial omit_initial_paths ratingindicator maxvalue enabled boolean`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_507`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Path Only (_bind_path)`.
+    temp14-keywords = `binding path only bare path _bind_path expression binding sorter binding info composed raw string`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_508`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Pre-serialized JSON (json)`.
+    temp14-keywords = `binding json string spliced model node object array pre-serialized _bind json = abap_true no abap type`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_509`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Single Table Cell (tab_index)`.
+    temp14-keywords = `cell input internal table row field level`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_144`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Structure Fields and INCLUDEs`.
+    temp14-keywords = `structure component include flat form level`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_166`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
+    temp14-sub = `Types for Integer, Decimal, Date and Time`.
+    temp14-keywords = `type conversion sum amount number field`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_047`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Formatter`.
+    temp14-sub = `ABAP Date and Time Strings (DATS/TIMS)`.
+    temp14-keywords = `dats tims conversion initial date 00000000 sy-datum _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_450`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Formatter`.
+    temp14-sub = `Date Object for the DatePicker`.
+    temp14-keywords = `datepicker datevalue javascript date object iso _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_457`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Formatter`.
+    temp14-sub = `Date Objects for the PlanningCalendar`.
+    temp14-keywords = `planningcalendar appointment javascript date object iso _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_456`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Formatter`.
+    temp14-sub = `Inline Icons in a Text`.
+    temp14-keywords = `icon glyph placeholder text status expandinlineicons _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_466`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Formatter`.
+    temp14-sub = `When Not to Use One: Compute in ABAP`.
+    temp14-keywords = `no formatter computed backend thin frontend prepare`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_453`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Templating`.
+    temp14-sub = `Dynamic Content in a Nested View`.
+    temp14-keywords = `xml templating xmlpreprocessor template:repeat meta model metamodel metadata driven dynamic columns nested view nest_view_display re-render refresh _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_176`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Templating`.
+    temp14-sub = `Metadata-Driven Table and Form`.
+    temp14-keywords = `xml templating xmlpreprocessor template:repeat template:if template:elseif template:with meta model metamodel metadata driven dynamic columns form nested repeat startindex length _bind_path`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_173`.
+    INSERT temp14 INTO TABLE temp13.
+    result = temp13.
 
-    result = VALUE #( BASE result
-      ( group = `Show many rows` header = `Grid Table`
-        sub = `10,000 Rows in Pages, Search and Sort on Server`
-        keywords = `large table paging pages page buttons first previous next last offset skip top up to rows link grid table lazy loading odata server sort server filter search 10000 rows`
-        intro = `Internal tables on screen - the responsive table, the grid table for large sets, lists and trees - with growing, selection, editing and everything a row can carry.`
-        path = `src` app = `cl_smp_app_547` )
-      ( group = `Show many rows` header = `Grid Table`
-        sub = `Collapsible Subtotals in a TreeTable (A)`
-        keywords = `tree table treetable subtotal grand total group sum currency hierarchy collapse expand arraynames expandtolevel collapseall control_by_id rowsettings _bind_path`
-        intro = ``
-        path = `src` app = `cl_smp_app_545` )
-      ( group = `Show many rows` header = `Grid Table`
-        sub = `Copy & Paste, CellSelector (UI5 1.119+) (A)`
-        keywords = `clipboard copy paste cellselector copyprovider pasteprovider excel spreadsheet grid control_by_id`
-        intro = ``
-        path = `src` app = `cl_smp_app_538` )
-      ( group = `Show many rows` header = `Grid Table` sub = `Events on Cell Level` keywords = `cell enter row index event grid alv` intro = `` path = `src` app = `cl_smp_app_160` )
-      ( group = `Show many rows` header = `Grid Table` sub = `Full Example with sap.ui.table` keywords = `grid alv dynamicpage column row action currency search sort filter` intro = `` path = `src` app = `cl_smp_app_070` )
-      ( group = `Show many rows` header = `Grid Table` sub = `Keep Column Filters on Refresh (C)` keywords = `column filter reset refresh uitableext grid alv` intro = `` path = `src` app = `cl_smp_app_143` )
-      ( group = `Show many rows` header = `Grid Table` sub = `Subtotals and Grand Total per Currency` keywords = `grid table subtotal grand total group sum currency rowsettings writetodom` intro = `` path = `src` app = `cl_smp_app_544` )
-      ( group = `Show many rows` header = `List` sub = `Filter and Sort the Binding from ABAP (A)` keywords = `binding_call getbinding sorter filter follow_up_action` intro = `` path = `src` app = `cl_smp_app_454` )
-      ( group = `Show many rows` header = `List` sub = `Live Filter on the Client, No Roundtrip (A)` keywords = `binding_call live search client side no roundtrip filter` intro = `` path = `src` app = `cl_smp_app_455` )
-      ( group = `Show many rows` header = `List` sub = `StandardListItem, Highlight and Events` keywords = `sap.m.list standardlistitem highlight infostate press selection` intro = `` path = `src` app = `cl_smp_app_048` )
-      ( group = `Show many rows` header = `Table`
-        sub = `10,000 Rows, More on Demand, Server Search and Sort`
-        keywords = `large table paging more button load more page offset skip top up to rows row press details lazy loading odata server sort server filter search 10000 rows selection`
-        intro = ``
-        path = `src` app = `cl_smp_app_546` )
-      ( group = `Show many rows` header = `Table`
-        sub = `Copy Options of the CopyProvider (UI5 1.119+) (A)`
-        keywords = `clipboard copy cellselector copyprovider copysparse copypreference template spreadsheet control_by_id`
-        intro = ``
-        path = `src` app = `cl_smp_app_539` )
-      ( group = `Show many rows` header = `Table` sub = `Drag and Drop Rows (A)` keywords = `dnd dragdropinfo reorder rows move` intro = `` path = `src` app = `cl_smp_app_459` )
-      ( group = `Show many rows` header = `Table` sub = `Editable Cells, Add and Delete Rows` keywords = `edit input add row delete multiselect toolbar _bind_path` intro = `` path = `src` app = `cl_smp_app_011` )
-      ( group = `Show many rows` header = `Table` sub = `Filter Rows in the Backend` keywords = `filter server side form growing where` intro = `` path = `src` app = `cl_smp_app_045` )
-      ( group = `Show many rows` header = `Table` sub = `Large Table with Growing and ScrollContainer` keywords = `growing 10000 rows sticky toolbar sort performance` intro = `` path = `src` app = `cl_smp_app_006` )
-      ( group = `Show many rows` header = `Table`
-        sub = `Live Search over a Large Table`
-        keywords = `live search table filter keystroke roundtrip busy indicator overlay check_queue_last check_no_busy typing`
-        intro = ``
-        path = `src` app = `cl_smp_app_059` )
-      ( group = `Show many rows` header = `Table`
-        sub = `Refused Cell Values (t_model_skipped)`
-        keywords = `table edit refused cell conversion error t_model_skipped valuestate packed price integer nested row_parent`
-        intro = ``
-        path = `src` app = `cl_smp_app_504` )
-      ( group = `Show many rows` header = `Table` sub = `Search in the Backend (SearchField)` keywords = `search go enter server side where` intro = `` path = `src` app = `cl_smp_app_053` )
-      ( group = `Show many rows` header = `Table` sub = `Selection Modes: Single and Multi Select` keywords = `selectionmode none single multi segmentedbutton checkbox` intro = `` path = `src` app = `cl_smp_app_019` )
-      ( group = `Show many rows` header = `Tree` sub = `Drag and Drop Nodes (A,C)` keywords = `dnd move node hierarchy binding context` intro = `` path = `src` app = `cl_smp_app_461` )
-      ( group = `Show many rows` header = `Tree` sub = `Editable Nodes with CustomTreeItem (C)` keywords = `customtreeitem rename input binding write back` intro = `` path = `src` app = `cl_smp_app_463` )
-      ( group = `Show many rows` header = `Tree` sub = `Inside a Dialog (C)` keywords = `popup expand state hierarchy nodes popup_display` intro = `` path = `src` app = `cl_smp_app_462` )
-      ( group = `Show many rows` header = `Tree` sub = `Nested ABAP Table in a sap.m.Tree` keywords = `hierarchy nodes nested json items` intro = `` path = `src` app = `cl_smp_app_460` ) ).
+    CLEAR temp15.
+    temp15 = result.
+    temp16-group = `Show many rows`.
+    temp16-header = `Grid Table`.
+    temp16-sub = `10,000 Rows in Pages, Search and Sort on Server`.
+    temp16-keywords = `large table paging pages page buttons first previous next last offset skip top up to rows link grid table lazy loading odata server sort server filter search 10000 rows`.
+    temp16-intro = `Internal tables on screen - the responsive table, the grid table for large sets, lists and trees - with growing, selection, editing and everything a row can carry.`.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_547`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Grid Table`.
+    temp16-sub = `Collapsible Subtotals in a TreeTable (A)`.
+    temp16-keywords = `tree table treetable subtotal grand total group sum currency hierarchy collapse expand arraynames expandtolevel collapseall control_by_id rowsettings _bind_path`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_545`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Grid Table`.
+    temp16-sub = `Copy & Paste, CellSelector (UI5 1.119+) (A)`.
+    temp16-keywords = `clipboard copy paste cellselector copyprovider pasteprovider excel spreadsheet grid control_by_id`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_538`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Grid Table`.
+    temp16-sub = `Events on Cell Level`.
+    temp16-keywords = `cell enter row index event grid alv`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_160`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Grid Table`.
+    temp16-sub = `Full Example with sap.ui.table`.
+    temp16-keywords = `grid alv dynamicpage column row action currency search sort filter`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_070`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Grid Table`.
+    temp16-sub = `Keep Column Filters on Refresh (C)`.
+    temp16-keywords = `column filter reset refresh uitableext grid alv`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_143`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Grid Table`.
+    temp16-sub = `Subtotals and Grand Total per Currency`.
+    temp16-keywords = `grid table subtotal grand total group sum currency rowsettings writetodom`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_544`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `List`.
+    temp16-sub = `Filter and Sort the Binding from ABAP (A)`.
+    temp16-keywords = `binding_call getbinding sorter filter follow_up_action`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_454`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `List`.
+    temp16-sub = `Live Filter on the Client, No Roundtrip (A)`.
+    temp16-keywords = `binding_call live search client side no roundtrip filter`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_455`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `List`.
+    temp16-sub = `StandardListItem, Highlight and Events`.
+    temp16-keywords = `sap.m.list standardlistitem highlight infostate press selection`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_048`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `10,000 Rows, More on Demand, Server Search and Sort`.
+    temp16-keywords = `large table paging more button load more page offset skip top up to rows row press details lazy loading odata server sort server filter search 10000 rows selection`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_546`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Copy Options of the CopyProvider (UI5 1.119+) (A)`.
+    temp16-keywords = `clipboard copy cellselector copyprovider copysparse copypreference template spreadsheet control_by_id`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_539`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Drag and Drop Rows (A)`.
+    temp16-keywords = `dnd dragdropinfo reorder rows move`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_459`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Editable Cells, Add and Delete Rows`.
+    temp16-keywords = `edit input add row delete multiselect toolbar _bind_path`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_011`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Filter Rows in the Backend`.
+    temp16-keywords = `filter server side form growing where`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_045`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Large Table with Growing and ScrollContainer`.
+    temp16-keywords = `growing 10000 rows sticky toolbar sort performance`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_006`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Live Search over a Large Table`.
+    temp16-keywords = `live search table filter keystroke roundtrip busy indicator overlay check_queue_last check_no_busy typing`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_059`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Refused Cell Values (t_model_skipped)`.
+    temp16-keywords = `table edit refused cell conversion error t_model_skipped valuestate packed price integer nested row_parent`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_504`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Search in the Backend (SearchField)`.
+    temp16-keywords = `search go enter server side where`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_053`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Table`.
+    temp16-sub = `Selection Modes: Single and Multi Select`.
+    temp16-keywords = `selectionmode none single multi segmentedbutton checkbox`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_019`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Tree`.
+    temp16-sub = `Drag and Drop Nodes (A,C)`.
+    temp16-keywords = `dnd move node hierarchy binding context`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_461`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Tree`.
+    temp16-sub = `Editable Nodes with CustomTreeItem (C)`.
+    temp16-keywords = `customtreeitem rename input binding write back`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_463`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Tree`.
+    temp16-sub = `Inside a Dialog (C)`.
+    temp16-keywords = `popup expand state hierarchy nodes popup_display`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_462`.
+    INSERT temp16 INTO TABLE temp15.
+    temp16-group = `Show many rows`.
+    temp16-header = `Tree`.
+    temp16-sub = `Nested ABAP Table in a sap.m.Tree`.
+    temp16-keywords = `hierarchy nodes nested json items`.
+    temp16-intro = ``.
+    temp16-path = `src`.
+    temp16-app = `cl_smp_app_460`.
+    INSERT temp16 INTO TABLE temp15.
+    result = temp15.
 
-    result = VALUE #( BASE result
-      ( group = `Talk to the user` header = `AI`
-        sub = `Chat Assistant with FeedInput and FeedListItem (A)`
-        keywords = `ai llm chat assistant chatbot prompt conversation feedinput feedlistitem busy start_timer`
-        intro = `The other direction: events arriving from the view, messages and message boxes going back, the popups, popovers and menus that ask before something happens - and an assistant that answers back.`
-        path = `src` app = `cl_smp_app_540` )
-      ( group = `Talk to the user` header = `AI`
-        sub = `Explain This Data in a DynamicSideContent Panel (A)`
-        keywords = `ai llm assistant chat explain summary insight outlier table selection dynamicsidecontent start_timer`
-        intro = ``
-        path = `src` app = `cl_smp_app_541` )
-      ( group = `Talk to the user` header = `Event` sub = `Control Objects in t_arg (FacetFilter)` keywords = `facetfilter filter object marshalling selected items` intro = `` path = `src` app = `cl_smp_app_197` )
-      ( group = `Talk to the user` header = `Event` sub = `Custom Data Attached to Controls` keywords = `customdata data app namespace attach control list template t_arg` intro = `` path = `src` app = `cl_smp_app_536` )
-      ( group = `Talk to the user` header = `Event` sub = `Expressions, Formatters and Literals in t_arg` keywords = `argument expression formatter object literal row context t_arg require` intro = `` path = `src` app = `cl_smp_app_537` )
-      ( group = `Talk to the user` header = `Event` sub = `Extra Arguments with t_arg` keywords = `argument parameter payload event data fixed value` intro = `` path = `src` app = `cl_smp_app_167` )
-      ( group = `Talk to the user` header = `Event` sub = `Keep the Last Keystroke with check_queue_last` keywords = `livechange keystroke queue busy roundtrip dropped event check_queue_last s_ctrl` intro = `` path = `src` app = `cl_smp_app_511` )
-      ( group = `Talk to the user` header = `Event` sub = `Keyboard Shortcuts, Ctrl+S (A)` keywords = `shortcut hotkey ctrl key combination keyboard_shortcut` intro = `` path = `src` app = `cl_smp_app_471` )
-      ( group = `Talk to the user` header = `Event` sub = `Link with preventDefault` keywords = `link href default action check_prevent_default` intro = `` path = `src` app = `cl_smp_app_472` )
-      ( group = `Talk to the user` header = `Event`
-        sub = `Literal Arguments (check_arg_literal)`
-        keywords = `event argument literal quoted expression evaluated check_arg_literal t_arg data binding syntax dollar brace _bind_path`
-        intro = ``
-        path = `src` app = `cl_smp_app_506` )
-      ( group = `Talk to the user` header = `Event` sub = `Prevent Default per Column` keywords = `grid table sort column prevent default expression prevent_default_expr backend sort client sort per column` intro = `` path = `src` app = `cl_smp_app_505` )
-      ( group = `Talk to the user` header = `Menu` sub = `Full Path of the Selected Item (A)` keywords = `menuitem nested submenu textpath controller path control_global` intro = `` path = `src` app = `cl_smp_app_473` )
-      ( group = `Talk to the user` header = `Menu` sub = `Menu as Popover with core:require` keywords = `menu menuitem popover button messagetoast require module popover_display` intro = `` path = `src` app = `cl_smp_app_163` )
-      ( group = `Talk to the user` header = `Message` sub = `Message Model and MessageManager (C)` keywords = `messagemanager validation target field state central model _bind_path` intro = `` path = `src` app = `cl_smp_app_467` )
-      ( group = `Talk to the user` header = `Message` sub = `MessageBox for Any Data` keywords = `messagebox details table structure tree object reference escape limit action onclose message_box_display` intro = `` path = `src` app = `cl_smp_app_502` )
-      ( group = `Talk to the user` header = `Message` sub = `MessageBox from SY, BAPIRET2 or Exception` keywords = `t100 message class number exception cx_root error abend message_box_display` intro = `` path = `src` app = `cl_smp_app_008` )
-      ( group = `Talk to the user` header = `Message`
-        sub = `MessageBox via the Global Object (A)`
-        keywords = `messagebox global object control_global follow_up_action options icon contentwidth textdirection closeonnavigation dependenton actions onclose`
-        intro = ``
-        path = `src` app = `cl_smp_app_512` )
-      ( group = `Talk to the user` header = `Message` sub = `MessageBox, Types and Custom Actions` keywords = `confirm warning error success information dialog action onclose message_box_display` intro = `` path = `src` app = `cl_smp_app_382` )
-      ( group = `Talk to the user` header = `Message` sub = `MessagePopover URL Policy (A)` keywords = `url policy link security validator relative allow deny control_by_id` intro = `` path = `src` app = `cl_smp_app_474` )
-      ( group = `Talk to the user` header = `Message`
-        sub = `MessageToast via the Global Object (A)`
-        keywords = `toast notification global object control_global follow_up_action options duration position animation anchor collision class css template`
-        intro = ``
-        path = `src` app = `cl_smp_app_381` )
-      ( group = `Talk to the user` header = `Message`
-        sub = `MessageView and MessagePopover (A)`
-        keywords = `messagepopover messageitem dialog grouped message list popup_close popup_display popover_close popover_display`
-        intro = ``
-        path = `src` app = `cl_smp_app_452` )
-      ( group = `Talk to the user` header = `Popover` sub = `Basic Example with Placement` keywords = `placement anchor button confirm cancel popover_display` intro = `` path = `src` app = `cl_smp_app_026` )
-      ( group = `Talk to the user` header = `Popover`
-        sub = `Open from a Table Row (A)`
-        keywords = `list report dynamicpage row link details table popover slot cs_view focus control_by_id popover_display popover_close`
-        intro = ``
-        path = `src` app = `cl_smp_app_052` )
-      ( group = `Talk to the user` header = `Popover` sub = `Open Together with the View Build` keywords = `initial render one roundtrip anchor button popover_display` intro = `` path = `src` app = `cl_smp_app_490` )
-      ( group = `Talk to the user` header = `Popover` sub = `QuickView Contact Card` keywords = `quickview contact card links grouped fields popover_display` intro = `` path = `src` app = `cl_smp_app_109` )
-      ( group = `Talk to the user` header = `Popover` sub = `Select from a List` keywords = `list selection placement anchor pick popover_display popover_destroy` intro = `` path = `src` app = `cl_smp_app_081` )
-      ( group = `Talk to the user` header = `Popover` sub = `Toggle by ID (toggleBy) (A)` keywords = `toggleby open close control_by_id whitelisted` intro = `` path = `src` app = `cl_smp_app_465` )
-      ( group = `Talk to the user` header = `Popup` sub = `Dialog inside a Dialog` keywords = `nested stack popup in popup second dialog popup_display` intro = `` path = `src` app = `cl_smp_app_161` )
-      ( group = `Talk to the user` header = `Popup` sub = `Edit a Row in a Second App` keywords = `table edit row popup app nav_app_call get_app_prev add delete save master detail` intro = `` path = `src` app = `cl_smp_app_500` )
-      ( group = `Talk to the user` header = `Popup`
-        sub = `Element Binding to the Selected Row (A)`
-        keywords = `element binding relative path aggregation dialog row bind_element bindelement popup_close popup_display`
-        intro = ``
-        path = `src` app = `cl_smp_app_470` )
-      ( group = `Talk to the user` header = `Popup` sub = `Navigate between Dialogs (NavContainer) (A)` keywords = `navcontainer dialog pages back forward icontabbar control_by_id popup_display` intro = `` path = `src` app = `cl_smp_app_170` )
-      ( group = `Talk to the user` header = `Popup` sub = `Value Help: Suggestions and F4 Dialog` keywords = `f4 search help suggestion input dialog select popup_display` intro = `` path = `src` app = `cl_smp_app_009` )
-      ( group = `Talk to the user` header = `Popup`
-        sub = `Ways to Open a Dialog (A)`
-        keywords = `dialog sub app destroy rerender background view popup_display popup_destroy view_destroy nav_app_call popup_close`
-        intro = ``
-        path = `src` app = `cl_smp_app_012` ) ).
+    CLEAR temp17.
+    temp17 = result.
+    temp18-group = `Talk to the user`.
+    temp18-header = `AI`.
+    temp18-sub = `Chat Assistant with FeedInput and FeedListItem (A)`.
+    temp18-keywords = `ai llm chat assistant chatbot prompt conversation feedinput feedlistitem busy start_timer`.
+    temp18-intro = `The other direction: events arriving from the view, messages and message boxes going back, the popups, popovers and menus that ask before something happens - and an assistant that answers back.`.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_540`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `AI`.
+    temp18-sub = `Explain This Data in a DynamicSideContent Panel (A)`.
+    temp18-keywords = `ai llm assistant chat explain summary insight outlier table selection dynamicsidecontent start_timer`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_541`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Control Objects in t_arg (FacetFilter)`.
+    temp18-keywords = `facetfilter filter object marshalling selected items`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_197`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Custom Data Attached to Controls`.
+    temp18-keywords = `customdata data app namespace attach control list template t_arg`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_536`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Expressions, Formatters and Literals in t_arg`.
+    temp18-keywords = `argument expression formatter object literal row context t_arg require`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_537`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Extra Arguments with t_arg`.
+    temp18-keywords = `argument parameter payload event data fixed value`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_167`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Keep the Last Keystroke with check_queue_last`.
+    temp18-keywords = `livechange keystroke queue busy roundtrip dropped event check_queue_last s_ctrl`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_511`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Keyboard Shortcuts, Ctrl+S (A)`.
+    temp18-keywords = `shortcut hotkey ctrl key combination keyboard_shortcut`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_471`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Link with preventDefault`.
+    temp18-keywords = `link href default action check_prevent_default`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_472`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Literal Arguments (check_arg_literal)`.
+    temp18-keywords = `event argument literal quoted expression evaluated check_arg_literal t_arg data binding syntax dollar brace _bind_path`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_506`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Prevent Default per Column`.
+    temp18-keywords = `grid table sort column prevent default expression prevent_default_expr backend sort client sort per column`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_505`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Menu`.
+    temp18-sub = `Full Path of the Selected Item (A)`.
+    temp18-keywords = `menuitem nested submenu textpath controller path control_global`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_473`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Menu`.
+    temp18-sub = `Menu as Popover with core:require`.
+    temp18-keywords = `menu menuitem popover button messagetoast require module popover_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_163`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `Message Model and MessageManager (C)`.
+    temp18-keywords = `messagemanager validation target field state central model _bind_path`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_467`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessageBox for Any Data`.
+    temp18-keywords = `messagebox details table structure tree object reference escape limit action onclose message_box_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_502`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessageBox from SY, BAPIRET2 or Exception`.
+    temp18-keywords = `t100 message class number exception cx_root error abend message_box_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_008`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessageBox via the Global Object (A)`.
+    temp18-keywords = `messagebox global object control_global follow_up_action options icon contentwidth textdirection closeonnavigation dependenton actions onclose`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_512`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessageBox, Types and Custom Actions`.
+    temp18-keywords = `confirm warning error success information dialog action onclose message_box_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_382`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessagePopover URL Policy (A)`.
+    temp18-keywords = `url policy link security validator relative allow deny control_by_id`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_474`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessageToast via the Global Object (A)`.
+    temp18-keywords = `toast notification global object control_global follow_up_action options duration position animation anchor collision class css template`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_381`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessageView and MessagePopover (A)`.
+    temp18-keywords = `messagepopover messageitem dialog grouped message list popup_close popup_display popover_close popover_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_452`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popover`.
+    temp18-sub = `Basic Example with Placement`.
+    temp18-keywords = `placement anchor button confirm cancel popover_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_026`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popover`.
+    temp18-sub = `Open from a Table Row (A)`.
+    temp18-keywords = `list report dynamicpage row link details table popover slot cs_view focus control_by_id popover_display popover_close`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_052`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popover`.
+    temp18-sub = `Open Together with the View Build`.
+    temp18-keywords = `initial render one roundtrip anchor button popover_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_490`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popover`.
+    temp18-sub = `QuickView Contact Card`.
+    temp18-keywords = `quickview contact card links grouped fields popover_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_109`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popover`.
+    temp18-sub = `Select from a List`.
+    temp18-keywords = `list selection placement anchor pick popover_display popover_destroy`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_081`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popover`.
+    temp18-sub = `Toggle by ID (toggleBy) (A)`.
+    temp18-keywords = `toggleby open close control_by_id whitelisted`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_465`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popup`.
+    temp18-sub = `Dialog inside a Dialog`.
+    temp18-keywords = `nested stack popup in popup second dialog popup_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_161`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popup`.
+    temp18-sub = `Edit a Row in a Second App`.
+    temp18-keywords = `table edit row popup app nav_app_call get_app_prev add delete save master detail`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_500`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popup`.
+    temp18-sub = `Element Binding to the Selected Row (A)`.
+    temp18-keywords = `element binding relative path aggregation dialog row bind_element bindelement popup_close popup_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_470`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popup`.
+    temp18-sub = `Navigate between Dialogs (NavContainer) (A)`.
+    temp18-keywords = `navcontainer dialog pages back forward icontabbar control_by_id popup_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_170`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popup`.
+    temp18-sub = `Value Help: Suggestions and F4 Dialog`.
+    temp18-keywords = `f4 search help suggestion input dialog select popup_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_009`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Popup`.
+    temp18-sub = `Ways to Open a Dialog (A)`.
+    temp18-keywords = `dialog sub app destroy rerender background view popup_display popup_destroy view_destroy nav_app_call popup_close`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_012`.
+    INSERT temp18 INTO TABLE temp17.
+    result = temp17.
 
-    result = VALUE #( BASE result
-      ( group = `Move through the app` header = `Focus`
-        sub = `Focus a Table Cell by Column and Row (A)`
-        keywords = `table cell column row aggregation set_focus`
-        intro = `More than one view and more than one app: navigation and app calls, views nested inside views, and the small things that decide where the user is looking - focus, scrolling, a timer.`
-        path = `src` app = `cl_smp_app_421` )
-      ( group = `Move through the app` header = `Focus` sub = `Jump to the Next Input on Enter (A)` keywords = `cursor enter tab next field form set_focus` intro = `` path = `src` app = `cl_smp_app_189` )
-      ( group = `Move through the app` header = `Focus` sub = `Set Focus and Select Text in an Input (A)` keywords = `cursor set_focus selection position textfield` intro = `` path = `src` app = `cl_smp_app_133` )
-      ( group = `Move through the app` header = `Hash`
-        sub = `App State, Bookmark and Share (A)`
-        keywords = `app state url bookmark share clipboard copy link restore deep link reload app_state_set_active app_state_get_href sap-iapp-state sap-xapp-state switch off event form clipboard_copy`
-        intro = ``
-        path = `src` app = `cl_smp_app_498` )
-      ( group = `Move through the app` header = `Hash`
-        sub = `App-Owned Routing (#/detail) (A)`
-        keywords = `routing hash url page browser back forward history deep link reload hash_set hash_replace hash_back hash_attach_changed navcontainer router onnavback follow_up_action event form control_by_id`
-        intro = ``
-        path = `src` app = `cl_smp_app_499` )
-      ( group = `Move through the app` header = `Hash` sub = `Routing Mode FRESH (a New Instance) (A)` keywords = `routing mode fresh default off navigation restart new instance nav_app_call hash_routing` intro = `` path = `src` app = `cl_smp_app_468` )
-      ( group = `Move through the app` header = `Hash` sub = `Routing Mode KEEP (Back to the State) (A)` keywords = `routing mode keep navigation state preserved back nav_app_call hash_routing` intro = `` path = `src` app = `cl_smp_app_480` )
-      ( group = `Move through the app` header = `Navigation` sub = `Call and Leave Apps (nav_app_call)` keywords = `nav_app_call nav_app_leave sub app stack call back` intro = `` path = `src` app = `cl_smp_app_024` )
-      ( group = `Move through the app` header = `Navigation` sub = `Data Loss Protection on Leaving (A,C)` keywords = `dirty unsaved changes leave confirmation warning set_focus popup_display popup_close` intro = `` path = `src` app = `cl_smp_app_279` )
-      ( group = `Move through the app` header = `Navigation`
-        sub = `Page Transitions (view_display transition) (A)`
-        keywords = `transition animation slide fade flip navcontainer transition_back nav_app_leave nav_app_call hash_routing`
-        intro = ``
-        path = `src` app = `cl_smp_app_531` )
-      ( group = `Move through the app` header = `Navigation` sub = `Return Data and Events to the Caller` keywords = `r_data r_event_data nav_app_leave result return event payload nav_app_call` intro = `` path = `src` app = `cl_smp_app_488` )
-      ( group = `Move through the app` header = `Navigation` sub = `Uncaught Error and Error Popup` keywords = `exception dump error handling debugtool restart retry` intro = `` path = `src` app = `cl_smp_app_464` )
-      ( group = `Move through the app` header = `Nested View` sub = `Basic Example (nest_view_display)` keywords = `nest_view_display rerender model refresh sub view` intro = `` path = `src` app = `cl_smp_app_065` )
-      ( group = `Move through the app` header = `Nested View`
-        sub = `Destroy and Target a Slot (A)`
-        keywords = `nested view destroy nest_view_destroy nest2_view_destroy slot scope cs_view nested nested2 control_by_id focus nest_view_display nest2_view_display`
-        intro = ``
-        path = `src` app = `cl_smp_app_510` )
-      ( group = `Move through the app` header = `Nested View` sub = `Embed Another App's View` keywords = `sub app class embed instantiate another app rtti nest_view_display` intro = `` path = `src` app = `cl_smp_app_104` )
-      ( group = `Move through the app` header = `Nested View` sub = `Master-Detail with FlexibleColumnLayout` keywords = `fcl master detail list report two column split nest_view_display` intro = `` path = `src` app = `cl_smp_app_097` )
-      ( group = `Move through the app` header = `Nested View` sub = `Three Columns with FlexibleColumnLayout` keywords = `fcl three column detail detail deep navigation nest_view_display nest2_view_display` intro = `` path = `src` app = `cl_smp_app_098` )
-      ( group = `Move through the app` header = `Scroll` sub = `Scroll a Control into View (A)` keywords = `scroll_into_view control id validation jump` intro = `` path = `src` app = `cl_smp_app_363` )
-      ( group = `Move through the app` header = `Scroll` sub = `Scroll to a Pixel Position (A)` keywords = `position pixel scroll_to restore refresh toolbar` intro = `` path = `src` app = `cl_smp_app_362` )
-      ( group = `Move through the app` header = `Timer` sub = `Progress Indicator during a Backend Call (A)` keywords = `progressindicator busy wait long running backend start_timer _bind_path` intro = `` path = `src` app = `cl_smp_app_064` )
-      ( group = `Move through the app` header = `Timer` sub = `Refresh the View Every n Seconds (A)` keywords = `interval polling auto refresh follow_up_action seconds start_timer` intro = `` path = `src` app = `cl_smp_app_028` ) ).
+    CLEAR temp19.
+    temp19 = result.
+    temp20-group = `Move through the app`.
+    temp20-header = `Focus`.
+    temp20-sub = `Focus a Table Cell by Column and Row (A)`.
+    temp20-keywords = `table cell column row aggregation set_focus`.
+    temp20-intro = `More than one view and more than one app: navigation and app calls, views nested inside views, and the small things that decide where the user is looking - focus, scrolling, a timer.`.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_421`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Focus`.
+    temp20-sub = `Jump to the Next Input on Enter (A)`.
+    temp20-keywords = `cursor enter tab next field form set_focus`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_189`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Focus`.
+    temp20-sub = `Set Focus and Select Text in an Input (A)`.
+    temp20-keywords = `cursor set_focus selection position textfield`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_133`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Hash`.
+    temp20-sub = `App State, Bookmark and Share (A)`.
+    temp20-keywords = `app state url bookmark share clipboard copy link restore deep link reload app_state_set_active app_state_get_href sap-iapp-state sap-xapp-state switch off event form clipboard_copy`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_498`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Hash`.
+    temp20-sub = `App-Owned Routing (#/detail) (A)`.
+    temp20-keywords = `routing hash url page browser back forward history deep link reload hash_set hash_replace hash_back hash_attach_changed navcontainer router onnavback follow_up_action event form control_by_id`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_499`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Hash`.
+    temp20-sub = `Routing Mode FRESH (a New Instance) (A)`.
+    temp20-keywords = `routing mode fresh default off navigation restart new instance nav_app_call hash_routing`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_468`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Hash`.
+    temp20-sub = `Routing Mode KEEP (Back to the State) (A)`.
+    temp20-keywords = `routing mode keep navigation state preserved back nav_app_call hash_routing`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_480`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
+    temp20-sub = `Call and Leave Apps (nav_app_call)`.
+    temp20-keywords = `nav_app_call nav_app_leave sub app stack call back`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_024`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
+    temp20-sub = `Data Loss Protection on Leaving (A,C)`.
+    temp20-keywords = `dirty unsaved changes leave confirmation warning set_focus popup_display popup_close`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_279`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
+    temp20-sub = `Page Transitions (view_display transition) (A)`.
+    temp20-keywords = `transition animation slide fade flip navcontainer transition_back nav_app_leave nav_app_call hash_routing`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_531`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
+    temp20-sub = `Return Data and Events to the Caller`.
+    temp20-keywords = `r_data r_event_data nav_app_leave result return event payload nav_app_call`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_488`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
+    temp20-sub = `Uncaught Error and Error Popup`.
+    temp20-keywords = `exception dump error handling debugtool restart retry`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_464`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Nested View`.
+    temp20-sub = `Basic Example (nest_view_display)`.
+    temp20-keywords = `nest_view_display rerender model refresh sub view`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_065`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Nested View`.
+    temp20-sub = `Destroy and Target a Slot (A)`.
+    temp20-keywords = `nested view destroy nest_view_destroy nest2_view_destroy slot scope cs_view nested nested2 control_by_id focus nest_view_display nest2_view_display`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_510`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Nested View`.
+    temp20-sub = `Embed Another App's View`.
+    temp20-keywords = `sub app class embed instantiate another app rtti nest_view_display`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_104`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Nested View`.
+    temp20-sub = `Master-Detail with FlexibleColumnLayout`.
+    temp20-keywords = `fcl master detail list report two column split nest_view_display`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_097`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Nested View`.
+    temp20-sub = `Three Columns with FlexibleColumnLayout`.
+    temp20-keywords = `fcl three column detail detail deep navigation nest_view_display nest2_view_display`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_098`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Scroll`.
+    temp20-sub = `Scroll a Control into View (A)`.
+    temp20-keywords = `scroll_into_view control id validation jump`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_363`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Scroll`.
+    temp20-sub = `Scroll to a Pixel Position (A)`.
+    temp20-keywords = `position pixel scroll_to restore refresh toolbar`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_362`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Timer`.
+    temp20-sub = `Progress Indicator during a Backend Call (A)`.
+    temp20-keywords = `progressindicator busy wait long running backend start_timer _bind_path`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_064`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Timer`.
+    temp20-sub = `Refresh the View Every n Seconds (A)`.
+    temp20-keywords = `interval polling auto refresh follow_up_action seconds start_timer`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_028`.
+    INSERT temp20 INTO TABLE temp19.
+    result = temp19.
 
-    result = VALUE #( BASE result
-      ( group = `Reach outside the view` header = `Browser`
-        sub = `Copy to Clipboard (A)`
-        keywords = `clipboard paste copy text area clipboard_copy`
-        intro = `Where an app stops being only a view: the browser it runs in, the device it runs on, files in and out, custom CSS, and driving a control from the backend by its id.`
-        path = `src` app = `cl_smp_app_325` )
-      ( group = `Reach outside the view` header = `Browser`
-        sub = `Keyboard Layout of an Input (inputmode) (C)`
-        keywords = `inputmode soft keyboard numeric keypad barcode scanner mobile inputext bound property`
-        intro = ``
-        path = `src` app = `cl_smp_app_516` )
-      ( group = `Reach outside the view` header = `Browser` sub = `Local and Session Storage (A,C)` keywords = `localstorage sessionstorage persist store_data offline` intro = `` path = `src` app = `cl_smp_app_327` )
-      ( group = `Reach outside the view` header = `Browser` sub = `Logout from the Client (A)` keywords = `logoff signout icf session end fiori launchpad system_logout` intro = `` path = `src` app = `cl_smp_app_361` )
-      ( group = `Reach outside the view` header = `Browser` sub = `Open a URL in a New Tab (A)` keywords = `url window open_new_tab link target` intro = `` path = `src` app = `cl_smp_app_073` )
-      ( group = `Reach outside the view` header = `Browser` sub = `Open Mail, Phone and SMS Links (A)` keywords = `mailto tel sms urlhelper redirect native link` intro = `` path = `src` app = `cl_smp_app_316` )
-      ( group = `Reach outside the view` header = `Browser` sub = `Reload the Page (A)` keywords = `reload refresh restart location_reload url` intro = `` path = `src` app = `cl_smp_app_492` )
-      ( group = `Reach outside the view` header = `Browser`
-        sub = `Scan Field with Submit (InputExt) (A,C)`
-        keywords = `barcode scanner scan field submit enter soft keyboard none inputext focus warehouse set_focus`
-        intro = ``
-        path = `src` app = `cl_smp_app_530` )
-      ( group = `Reach outside the view` header = `Browser` sub = `Set the Tab Favicon (A)` keywords = `favicon icon tab image data uri set_favicon` intro = `` path = `src` app = `cl_smp_app_491` )
-      ( group = `Reach outside the view` header = `Browser` sub = `Set the Tab Title (A)` keywords = `document.title tab caption headline set_title` intro = `` path = `src` app = `cl_smp_app_125` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `Aggregation Item by Index (A)` keywords = `carousel aggregation item index clone template setactivepage positional control_by_id` intro = `` path = `src` app = `cl_smp_app_514` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `Expand a Panel by ID (setExpanded) (A)` keywords = `panel collapse expand setexpanded control_by_id whitelisted` intro = `` path = `src` app = `cl_smp_app_448` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `Inline CSS on a Control (css) (A)` keywords = `css inline style background color opacity control_by_id dom node no property` intro = `` path = `src` app = `cl_smp_app_513` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `MultiInput with Tokens (C)` keywords = `multiinput token tokens suggestion custom control` intro = `` path = `src` app = `cl_smp_app_078` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `Open the PDF Viewer by ID (A)` keywords = `pdfviewer pdf document viewer popup control_by_id whitelisted` intro = `` path = `src` app = `cl_smp_app_449` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `Register an Icon Font (A)` keywords = `icon font registerfont iconpool tnt collection glyph missing control_global start_timer` intro = `` path = `src` app = `cl_smp_app_518` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `Switch NavContainer Page by ID (A)` keywords = `navcontainer icontabbar icontabheader page switch control_by_id whitelisted` intro = `` path = `src` app = `cl_smp_app_088` )
-      ( group = `Reach outside the view` header = `Control Behaviour`
-        sub = `The Global Busy Indicator (A)`
-        keywords = `busy indicator global control_global show hide blocking wait spinner long running start_timer`
-        intro = ``
-        path = `src` app = `cl_smp_app_515` )
-      ( group = `Reach outside the view` header = `Control Behaviour` sub = `Wizard with Steps (A)` keywords = `wizard step branching discardprogress setnextstep control_by_id` intro = `` path = `src` app = `cl_smp_app_202` )
-      ( group = `Reach outside the view` header = `CSS` sub = `Color Table Cells from the Backend` keywords = `color background conditional formatting style data attribute` intro = `` path = `src` app = `cl_smp_app_305` )
-      ( group = `Reach outside the view` header = `CSS` sub = `FlexBox Layouts with Custom Classes` keywords = `flexbox layout responsive navigation tile panel popover_display` intro = `` path = `src` app = `cl_smp_app_255` )
-      ( group = `Reach outside the view` header = `CSS` sub = `Ship Your Own CSS with the View` keywords = `style stylesheet inline html class own design` intro = `` path = `src` app = `cl_smp_app_050` )
-      ( group = `Reach outside the view` header = `CSS` sub = `Style by Data with CustomData writeToDom` keywords = `customdata writetodom data attribute selector marker test anchor` intro = `` path = `src` app = `cl_smp_app_535` )
-      ( group = `Reach outside the view` header = `Device` sub = `Camera, Take Photos (C)` keywords = `camera photo picture webcam capture facing mode _bind_path` intro = `` path = `src` app = `cl_smp_app_306` )
-      ( group = `Reach outside the view` header = `Device` sub = `Content Density, Cozy for Touch and Scanners (A)` keywords = `density cozy compact touch scanner handheld tablet set_content_density` intro = `` path = `src` app = `cl_smp_app_548` )
-      ( group = `Reach outside the view` header = `Device` sub = `Device Model: Phone, Tablet, Desktop (A)` keywords = `sap.ui.device responsive orientation resize media model popup_close popup_display` intro = `` path = `src` app = `cl_smp_app_445` )
-      ( group = `Reach outside the view` header = `Device`
-        sub = `Frontend Info: UI5 Version, Theme, OS, Browser`
-        keywords = `client info ui5 version theme os user agent device cs_device browser orientation constants`
-        intro = ``
-        path = `src` app = `cl_smp_app_122` )
-      ( group = `Reach outside the view` header = `Device` sub = `Geolocation from the Browser (C)` keywords = `gps position latitude longitude altitude location` intro = `` path = `src` app = `cl_smp_app_120` )
-      ( group = `Reach outside the view` header = `File` sub = `Download to the Browser (A)` keywords = `export save base64 attachment xstring document download_b64_file` intro = `` path = `src` app = `cl_smp_app_186` )
-      ( group = `Reach outside the view` header = `File` sub = `Upload to the Backend (C)` keywords = `fileuploader base64 attachment import picture document` intro = `` path = `src` app = `cl_smp_app_074` )
-      ( group = `Reach outside the view` header = `File` sub = `Upload with an UploadSet (C)` keywords = `uploadset upload drag drop multiple files base64 attachment uploadsetext companion` intro = `` path = `src` app = `cl_smp_app_517` )
-      ( group = `Reach outside the view` header = `File` sub = `ZIP and CSV Download with cl_abap_zip (A)` keywords = `zip cl_abap_zip csv export download_b64_file base64 xstring utf-8 itab` intro = `` path = `src` app = `cl_smp_app_542` ) ).
+    CLEAR temp21.
+    temp21 = result.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Copy to Clipboard (A)`.
+    temp22-keywords = `clipboard paste copy text area clipboard_copy`.
+    temp22-intro = `Where an app stops being only a view: the browser it runs in, the device it runs on, files in and out, custom CSS, and driving a control from the backend by its id.`.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_325`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Keyboard Layout of an Input (inputmode) (C)`.
+    temp22-keywords = `inputmode soft keyboard numeric keypad barcode scanner mobile inputext bound property`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_516`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Local and Session Storage (A,C)`.
+    temp22-keywords = `localstorage sessionstorage persist store_data offline`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_327`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Logout from the Client (A)`.
+    temp22-keywords = `logoff signout icf session end fiori launchpad system_logout`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_361`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Open a URL in a New Tab (A)`.
+    temp22-keywords = `url window open_new_tab link target`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_073`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Open Mail, Phone and SMS Links (A)`.
+    temp22-keywords = `mailto tel sms urlhelper redirect native link`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_316`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Reload the Page (A)`.
+    temp22-keywords = `reload refresh restart location_reload url`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_492`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Scan Field with Submit (InputExt) (A,C)`.
+    temp22-keywords = `barcode scanner scan field submit enter soft keyboard none inputext focus warehouse set_focus`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_530`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Set the Tab Favicon (A)`.
+    temp22-keywords = `favicon icon tab image data uri set_favicon`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_491`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Browser`.
+    temp22-sub = `Set the Tab Title (A)`.
+    temp22-keywords = `document.title tab caption headline set_title`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_125`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `Aggregation Item by Index (A)`.
+    temp22-keywords = `carousel aggregation item index clone template setactivepage positional control_by_id`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_514`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `Expand a Panel by ID (setExpanded) (A)`.
+    temp22-keywords = `panel collapse expand setexpanded control_by_id whitelisted`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_448`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `Inline CSS on a Control (css) (A)`.
+    temp22-keywords = `css inline style background color opacity control_by_id dom node no property`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_513`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `MultiInput with Tokens (C)`.
+    temp22-keywords = `multiinput token tokens suggestion custom control`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_078`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `Open the PDF Viewer by ID (A)`.
+    temp22-keywords = `pdfviewer pdf document viewer popup control_by_id whitelisted`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_449`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `Register an Icon Font (A)`.
+    temp22-keywords = `icon font registerfont iconpool tnt collection glyph missing control_global start_timer`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_518`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `Switch NavContainer Page by ID (A)`.
+    temp22-keywords = `navcontainer icontabbar icontabheader page switch control_by_id whitelisted`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_088`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `The Global Busy Indicator (A)`.
+    temp22-keywords = `busy indicator global control_global show hide blocking wait spinner long running start_timer`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_515`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `Wizard with Steps (A)`.
+    temp22-keywords = `wizard step branching discardprogress setnextstep control_by_id`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_202`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `CSS`.
+    temp22-sub = `Color Table Cells from the Backend`.
+    temp22-keywords = `color background conditional formatting style data attribute`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_305`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `CSS`.
+    temp22-sub = `FlexBox Layouts with Custom Classes`.
+    temp22-keywords = `flexbox layout responsive navigation tile panel popover_display`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_255`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `CSS`.
+    temp22-sub = `Ship Your Own CSS with the View`.
+    temp22-keywords = `style stylesheet inline html class own design`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_050`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `CSS`.
+    temp22-sub = `Style by Data with CustomData writeToDom`.
+    temp22-keywords = `customdata writetodom data attribute selector marker test anchor`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_535`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Device`.
+    temp22-sub = `Camera, Take Photos (C)`.
+    temp22-keywords = `camera photo picture webcam capture facing mode _bind_path`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_306`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Device`.
+    temp22-sub = `Content Density, Cozy for Touch and Scanners (A)`.
+    temp22-keywords = `density cozy compact touch scanner handheld tablet set_content_density`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_548`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Device`.
+    temp22-sub = `Device Model: Phone, Tablet, Desktop (A)`.
+    temp22-keywords = `sap.ui.device responsive orientation resize media model popup_close popup_display`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_445`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Device`.
+    temp22-sub = `Frontend Info: UI5 Version, Theme, OS, Browser`.
+    temp22-keywords = `client info ui5 version theme os user agent device cs_device browser orientation constants`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_122`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Device`.
+    temp22-sub = `Geolocation from the Browser (C)`.
+    temp22-keywords = `gps position latitude longitude altitude location`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_120`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `File`.
+    temp22-sub = `Download to the Browser (A)`.
+    temp22-keywords = `export save base64 attachment xstring document download_b64_file`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_186`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `File`.
+    temp22-sub = `Upload to the Backend (C)`.
+    temp22-keywords = `fileuploader base64 attachment import picture document`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_074`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `File`.
+    temp22-sub = `Upload with an UploadSet (C)`.
+    temp22-keywords = `uploadset upload drag drop multiple files base64 attachment uploadsetext companion`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_517`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `File`.
+    temp22-sub = `ZIP and CSV Download with cl_abap_zip (A)`.
+    temp22-keywords = `zip cl_abap_zip csv export download_b64_file base64 xstring utf-8 itab`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_542`.
+    INSERT temp22 INTO TABLE temp21.
+    result = temp21.
 
   ENDMETHOD.
 
 
   METHOD catalog_filter.
+    DATA pattern TYPE string.
+    DATA tile LIKE LINE OF t_catalog.
 
     IF search IS INITIAL.
       result = t_catalog.
       RETURN.
     ENDIF.
 
-    DATA(pattern) = to_upper( search ).
-    LOOP AT t_catalog INTO DATA(tile).
+    pattern = to_upper( search ).
+    LOOP AT t_catalog INTO tile.
 
       IF to_upper( |{ tile-header } { tile-sub } { tile-keywords } { own_prefix( ) }{ tile-app }| ) CS pattern.
         INSERT tile INTO TABLE result.
@@ -1043,19 +1941,24 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
     FIELD-SYMBOLS <block> LIKE LINE OF result.
 
-    LOOP AT t_catalog INTO DATA(tile).
+    DATA tile LIKE LINE OF t_catalog.
+      DATA base TYPE string.
+        DATA temp23 TYPE z2ui5_cl_smp_app_000=>ty_s_block.
+      DATA width TYPE i.
+    LOOP AT t_catalog INTO tile.
 
-      DATA(base) = header_base( tile-header ).
+      base = header_base( tile-header ).
       UNASSIGN <block>.
-      ASSIGN result[ group = tile-group
-                     base  = base ] TO <block>.
+      READ TABLE result WITH KEY group = tile-group base = base ASSIGNING <block>.
 
       IF <block> IS NOT ASSIGNED.
-        INSERT VALUE #( group = tile-group
-                        base  = base ) INTO TABLE result ASSIGNING <block>.
+        CLEAR temp23.
+        temp23-group = tile-group.
+        temp23-base = base.
+        INSERT temp23 INTO TABLE result ASSIGNING <block>.
       ENDIF.
 
-      DATA(width) = header_width( tile-header ).
+      width = header_width( tile-header ).
 
       IF width > <block>-width.
         <block>-width = width.
@@ -1069,17 +1972,27 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
   METHOD header_width.
 
     " estimated render width in 1/100 em, weighted per character class
-    DATA(off) = 0.
+    DATA off TYPE i.
+      DATA char TYPE string.
+      DATA temp24 TYPE i.
+    off = 0.
     WHILE strlen( header ) > off.
 
-      DATA(char) = substring( val = header
+      char = substring( val = header
                               off = off
                               len = 1 ).
-      result = result + COND i( WHEN char CA `MW` THEN 95
-                                WHEN char CA `mw` THEN 80
-                                WHEN char CA `ijltfrI. -` THEN 35
-                                WHEN char CA `ABCDEFGHJKLNOPQRSTUVXYZ` THEN 75
-                                ELSE 55 ).
+      IF char CA `MW`.
+        temp24 = 95.
+      ELSEIF char CA `mw`.
+        temp24 = 80.
+      ELSEIF char CA `ijltfrI. -`.
+        temp24 = 35.
+      ELSEIF char CA `ABCDEFGHJKLNOPQRSTUVXYZ`.
+        temp24 = 75.
+      ELSE.
+        temp24 = 55.
+      ENDIF.
+      result = result + temp24.
       off = off + 1.
 
     ENDWHILE.
@@ -1088,12 +2001,34 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
 
 
   METHOD header_base.
+    DATA words TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA n TYPE i.
+    FIELD-SYMBOLS <temp25> LIKE LINE OF words.
+    DATA temp26 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp9> LIKE LINE OF words.
+    DATA temp10 LIKE sy-tabix.
 
     result = header.
-    SPLIT header AT ` ` INTO TABLE DATA(words).
-    DATA(n) = lines( words ).
+    SPLIT header AT ` ` INTO TABLE words.
+    n = lines( words ).
 
-    IF n > 1 AND words[ n ] IS NOT INITIAL AND words[ n ] CO `IVXLCDM`.
+    IF n > 1.
+      temp26 = sy-tabix.
+      READ TABLE words INDEX n ASSIGNING <temp25>.
+      sy-tabix = temp26.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+    ENDIF.
+    IF n > 1 AND <temp25> IS NOT INITIAL.
+      temp10 = sy-tabix.
+      READ TABLE words INDEX n ASSIGNING <temp9>.
+      sy-tabix = temp10.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+    ENDIF.
+    IF n > 1 AND <temp25> IS NOT INITIAL AND <temp9> CO `IVXLCDM`.
 
       DELETE words INDEX n.
       result = concat_lines_of(
@@ -1111,7 +2046,8 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
     " one group to tell apart - a filter that leaves one stage, or a single
     " stage in the tree, would just repeat the page title, so it is left out.
     DATA first_group TYPE string.
-    LOOP AT t_catalog INTO DATA(tile).
+    DATA tile LIKE LINE OF t_catalog.
+    LOOP AT t_catalog INTO tile.
 
       IF sy-tabix = 1.
         first_group = tile-group.
