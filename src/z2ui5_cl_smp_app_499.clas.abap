@@ -243,10 +243,12 @@ CLASS z2ui5_cl_smp_app_499 IMPLEMENTATION.
 
     " '/detail' or '/detail/{variant}' - everything else is the first page
     DATA(lv_hash) = client->get( )-s_config-hash.
-    check_detail = xsdbool( lv_hash CS `/detail` ).
+    check_detail = xsdbool( lv_hash = `/detail` OR lv_hash CP `/detail/*` ).
     IF check_detail = abap_true.
+      " exactly one of the three keys - CO `abc` let #/detail/ab through,
+      " which no button selects and the repair in on_navigated never fixed
       DATA(lv_variant) = substring_after( val = lv_hash sub = `/detail/` ).
-      IF lv_variant CO `abc` AND lv_variant IS NOT INITIAL.
+      IF lv_variant = `a` OR lv_variant = `b` OR lv_variant = `c`.
         variant = lv_variant.
       ENDIF.
     ENDIF.
