@@ -288,11 +288,13 @@ CLASS /z2ui5/cl_smp_app_499 IMPLEMENTATION.
     DATA temp1 TYPE xsdboolean.
       DATA lv_variant TYPE string.
     lv_hash = client->get( )-s_config-hash.
-    temp1 = boolc( lv_hash CS `/detail` ).
+    temp1 = boolc( lv_hash = `/detail` OR lv_hash CP `/detail/*` ).
     check_detail = temp1.
     IF check_detail = abap_true.
+      " exactly one of the three keys - CO `abc` let #/detail/ab through,
+      " which no button selects and the repair in on_navigated never fixed
       lv_variant = substring_after( val = lv_hash sub = `/detail/` ).
-      IF lv_variant CO `abc` AND lv_variant IS NOT INITIAL.
+      IF lv_variant = `a` OR lv_variant = `b` OR lv_variant = `c`.
         variant = lv_variant.
       ENDIF.
     ENDIF.
