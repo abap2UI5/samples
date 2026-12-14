@@ -30,7 +30,7 @@ CLASS /z2ui5/cl_smp_app_493 IMPLEMENTATION.
               )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
       page->tag( `MessageStrip`
-          )->a( n = `text`     v = `The whole app is what you see below: a class implementing z2ui5_if_app, ` &&
+          )->a( n = `text`     v = `The whole app is what you see below: a class implementing /z2ui5/if_app, ` &&
                      `one main( ) method, a view built as XML and handed to client->view_display( ). ` &&
                      `abap2UI5 calls main( ) on every roundtrip - here only the display matters, ` &&
                      `which is what check_on_navigated( ) asks: true on the first start and whenever ` &&

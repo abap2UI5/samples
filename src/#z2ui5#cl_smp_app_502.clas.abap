@@ -154,7 +154,7 @@ CLASS /z2ui5/cl_smp_app_502 IMPLEMENTATION.
                    `a structure, a tree, an object, a number, an HTML string - is rendered instead of dropped. ` &&
                    `One button per case, and each button is one call: the app pre-formats nothing. That is what this ` &&
                    `method is for; a pure sap.m.MessageBox option is set on the control instead - ` &&
-                   `Z2UI5_CL_SMP_APP_512 is the same box, steered through the global object.`
+                   `/Z2UI5/CL_SMP_APP_512 is the same box, steered through the global object.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
@@ -428,7 +428,7 @@ CLASS /z2ui5/cl_smp_app_502 IMPLEMENTATION.
   METHOD render_message.
 
     render_section( form  = form
-                    title = `Messages - recognized first, and they bring their own severity (SY, BAPIRET2 and exception: Z2UI5_CL_SMP_APP_008)` ).
+                    title = `Messages - recognized first, and they bring their own severity (SY, BAPIRET2 and exception: /Z2UI5/CL_SMP_APP_008)` ).
 
     render_demo( form  = form
                  label = `Nothing`
@@ -523,7 +523,7 @@ CLASS /z2ui5/cl_smp_app_502 IMPLEMENTATION.
     render_demo( form  = form
                  label = `Options`
                  text  = `type, title, class`
-                 descr = `What an ABAP app decides - a pure UI5 option is set on the control, see Z2UI5_CL_SMP_APP_512`
+                 descr = `What an ABAP app decides - a pure UI5 option is set on the control, see /Z2UI5/CL_SMP_APP_512`
                  press = client->_event( `BOX_OPTIONS` ) ).
 
     render_demo( form  = form

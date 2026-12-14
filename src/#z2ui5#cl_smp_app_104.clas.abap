@@ -60,8 +60,8 @@ CLASS /z2ui5/cl_smp_app_104 IMPLEMENTATION.
     IF client->check_on_init( ).
 
       t_tab = VALUE #(
-        ( title = `Class 1`  info = `z2ui5_cl_smp_app_105` descr = `this is a description` icon = `sap-icon://account` )
-        ( title = `Class 2`  info = `z2ui5_cl_smp_app_112` descr = `this is a description` icon = `sap-icon://account` ) ).
+        ( title = `Class 1`  info = `/z2ui5/cl_smp_app_105` descr = `this is a description` icon = `sap-icon://account` )
+        ( title = `Class 2`  info = `/z2ui5/cl_smp_app_112` descr = `this is a description` icon = `sap-icon://account` ) ).
 
       layout = `OneColumn`.
       view_display_master( ).
@@ -100,7 +100,7 @@ CLASS /z2ui5/cl_smp_app_104 IMPLEMENTATION.
       ENDIF.
 
       <fs> = grid_sub.
-      CALL METHOD app_sub->(`Z2UI5_IF_APP~MAIN`) EXPORTING client = client.
+      CALL METHOD app_sub->(`/Z2UI5/IF_APP~MAIN`) EXPORTING client = client.
 
     ENDIF.
 
@@ -127,7 +127,7 @@ CLASS /z2ui5/cl_smp_app_104 IMPLEMENTATION.
     ENDIF.
 
     <fs> = grid_sub.
-    CALL METHOD app_sub->(`Z2UI5_IF_APP~MAIN`) EXPORTING client = client.
+    CALL METHOD app_sub->(`/Z2UI5/IF_APP~MAIN`) EXPORTING client = client.
 
     " render explicitly: check_on_init( ) is the TOP app's lifecycle flag,
     " not the sub-app's - on a SELCHANGE or navigated roundtrip it is false,
@@ -225,7 +225,7 @@ CLASS /z2ui5/cl_smp_app_104 IMPLEMENTATION.
     " it is no trusted class name: instantiate only the sub-apps this sample
     " lists, never whatever class a crafted request puts into the row
     DATA(sub_app) = to_upper( s_sel-info ).
-    IF sub_app <> `Z2UI5_CL_SMP_APP_105` AND sub_app <> `Z2UI5_CL_SMP_APP_112`.
+    IF sub_app <> `/Z2UI5/CL_SMP_APP_105` AND sub_app <> `/Z2UI5/CL_SMP_APP_112`.
       client->message_box_display( text = |{ sub_app } is not one of the apps this sample embeds.|
                                    type = `error` ).
       RETURN.
