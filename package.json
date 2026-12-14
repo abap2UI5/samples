@@ -63,12 +63,6 @@
     "node": ">=22"
   },
   "config": {
-    "renameLiterals": {
-      "z2ui5_cl_smp_app_105": "z2ui5_cl_smp_app_104 instantiates its two sub-apps by class name and calls their main( ) dynamically - the dynamic instantiation is what the sample teaches, and a typed reference would make it static; z2ui5_cl_smp_app_105 shows its own name. In a renamed installation the two sub-apps do not start (abap2UI5 backlog item samples-rename-semantics; abaplint PR #4719 would rename the literals)",
-      "z2ui5_cl_smp_app_112": "z2ui5_cl_smp_app_104 instantiates its two sub-apps by class name and calls their main( ) dynamically - the dynamic instantiation is what the sample teaches, and a typed reference would make it static; z2ui5_cl_smp_app_105 shows its own name. In a renamed installation the two sub-apps do not start (abap2UI5 backlog item samples-rename-semantics; abaplint PR #4719 would rename the literals)",
-      "Z2UI5_CL_SMP_APP_105": "z2ui5_cl_smp_app_104 instantiates its two sub-apps by class name and calls their main( ) dynamically - the dynamic instantiation is what the sample teaches, and a typed reference would make it static; z2ui5_cl_smp_app_105 shows its own name. In a renamed installation the two sub-apps do not start (abap2UI5 backlog item samples-rename-semantics; abaplint PR #4719 would rename the literals)",
-      "Z2UI5_CL_SMP_APP_112": "z2ui5_cl_smp_app_104 instantiates its two sub-apps by class name and calls their main( ) dynamically - the dynamic instantiation is what the sample teaches, and a typed reference would make it static; z2ui5_cl_smp_app_105 shows its own name. In a renamed installation the two sub-apps do not start (abap2UI5 backlog item samples-rename-semantics; abaplint PR #4719 would rename the literals)",
-      "Z2UI5_IF_APP~MAIN": "z2ui5_cl_smp_app_104 instantiates its two sub-apps by class name and calls their main( ) dynamically - the dynamic instantiation is what the sample teaches, and a typed reference would make it static; z2ui5_cl_smp_app_105 shows its own name. In a renamed installation the two sub-apps do not start (abap2UI5 backlog item samples-rename-semantics; abaplint PR #4719 would rename the literals)"
-    }
+    "renameLiteralsRewrite": "z2ui5_cl_smp_app_104 starts its two sub-apps by class name - the dynamic call is what it teaches - and a few texts name a sample class: abaplint rewrites those literals with the rest (rename.literals, abaplint/abaplint#4719, 2.120.128)"
   }
 }
