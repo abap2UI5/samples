@@ -68,7 +68,7 @@ CLASS /z2ui5/cl_smp_app_512 IMPLEMENTATION.
                    `display method is the box type, and the last argument is the option object of that API 1:1. ` &&
                    `Use it when you want the CONTROL - an icon, a width, a text direction, a dependent box. Use ` &&
                    `client->message_box_display( ) when you want the ABAP side - a BAPIRET2 table, an exception, ` &&
-                   `a structure thrown in as it is: Z2UI5_CL_SMP_APP_502 shows that half.`
+                   `a structure thrown in as it is: /Z2UI5/CL_SMP_APP_502 shows that half.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).

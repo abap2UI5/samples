@@ -155,7 +155,7 @@ CLASS /z2ui5/cl_smp_app_496 IMPLEMENTATION.
     temp2-descr = `The ABAP class behind the running app, with an ADT jump link in the dialog footer.`.
     INSERT temp2 INTO TABLE temp1.
     temp2-name = `View`.
-    temp2-descr = `The XML view your ABAP built - what z2ui5_cl_ui5_view_builder stringified into the response.`.
+    temp2-descr = `The XML view your ABAP built - what /z2ui5/cl_ui5_view_builder stringified into the response.`.
     INSERT temp2 INTO TABLE temp1.
     temp2-name = `View Model`.
     temp2-descr = `The model behind that view: every bound attribute of this class with its live value.`.

@@ -109,7 +109,7 @@ CLASS /z2ui5/cl_smp_app_503 IMPLEMENTATION.
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `The sum below is computed by gross_amount( ), a method that takes what it needs and ` &&
                    `returns what it computes - it reads no attribute and never sees the client. That is what makes ` &&
-                   `it testable: the local test class in z2ui5_cl_smp_app_503.clas.testclasses.abap calls it with ` &&
+                   `it testable: the local test class in /z2ui5/cl_smp_app_503.clas.testclasses.abap calls it with ` &&
                    `four inputs and asserts the four answers, without a browser, a view or a roundtrip. abapGit ` &&
                    `keeps that file beside the class, and CLSCCINCL in the .clas.xml is what says the class has one.`
         )->a( n = `type`     v = `Information`

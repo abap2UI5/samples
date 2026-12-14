@@ -40,7 +40,7 @@ CLASS /z2ui5/cl_smp_app_105 IMPLEMENTATION.
     " Deliberately styled DIFFERENTLY from sub-app class 2 (a table), so the
     " parent demo 104 shows at a glance WHICH class is embedded right now.
     view_parent->tag( `MessageStrip`
-        )->a( n = `text`     v = `SUB-APP CLASS 1 (z2ui5_cl_smp_app_105): a green FORM - it has no page of ` &&
+        )->a( n = `text`     v = `SUB-APP CLASS 1 (/z2ui5/cl_smp_app_105): a green FORM - it has no page of ` &&
                    `its own, its controls are injected into the detail column of the calling ` &&
                    `parent app through a shared view reference.`
         )->a( n = `type`     v = `Success`
@@ -58,7 +58,7 @@ CLASS /z2ui5/cl_smp_app_105 IMPLEMENTATION.
 
     form->ele( `ObjectStatus`
             )->a( n = `state` v = `Success`
-            )->a( n = `text`  v = `z2ui5_cl_smp_app_105` ).
+            )->a( n = `text`  v = `/z2ui5/cl_smp_app_105` ).
 
     form->tag( `Label`
         )->a( n = `text` v = `Input from class 1` ).

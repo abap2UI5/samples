@@ -74,7 +74,7 @@ CLASS /z2ui5/cl_smp_app_530 IMPLEMENTATION.
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `A warehouse scan field. The keyboard stays DOWN (InputExt inputMode = none) while the ` &&
                    `field keeps taking input, SET_FOCUS parks the cursor in it, and the scanner's Enter raises submit - ` &&
-                   `so a whole shift of scanning needs no tap. Z2UI5_CL_SMP_APP_516 shows the inputMode values themselves.`
+                   `so a whole shift of scanning needs no tap. /Z2UI5/CL_SMP_APP_516 shows the inputMode values themselves.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
