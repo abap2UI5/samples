@@ -3,8 +3,9 @@
 " @docs https://abap2ui5.github.io/docs/cookbook/event_navigation/navigation/app_state
 "! The abap2UI5 spelling of the Fiori app state (sap-iapp-state /
 "! sap-xapp-state): the app state IS the draft the framework persists anyway,
-"! so app_state_set_active( ) only has to carry its id in the URL
-"! ('#/z2ui5-xapp-state=&lt;id&gt;'). From then on every roundtrip advances the id,
+"! so app_state_set_active( ) only has to carry its id in the URL - it
+"! switches hash routing on in mode keep, so the URL is the route
+"! '#/app/&lt;CLASS&gt;/&lt;id&gt;'. From then on every roundtrip advances the id,
 "! so the address bar always names the CURRENT state:
 "!
 "!  - reload or bookmark the page - the entered data comes back
@@ -84,7 +85,7 @@ CLASS /z2ui5/cl_smp_app_498 IMPLEMENTATION.
 
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `app_state_set_active( ) keeps the id of the CURRENT app state in the URL ` &&
-                   `(#/z2ui5-xapp-state=...). Type something, press post - and then reload the page, ` &&
+                   `(the route #/app/<CLASS>/<id>). Type something, press post - and then reload the page, ` &&
                    `bookmark it, or share it: the state comes back.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
