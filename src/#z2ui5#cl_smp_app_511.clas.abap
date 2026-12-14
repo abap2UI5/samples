@@ -80,7 +80,7 @@ CLASS /z2ui5/cl_smp_app_511 IMPLEMENTATION.
                    `Type quickly into both fields: the left backend value stops at an earlier keystroke, the right one ` &&
                    `ends on what you typed - its wire is registered with s_ctrl-check_queue_last, so the last event ` &&
                    `fired during the flight is kept and sent once the response has landed. The flag is for ` &&
-                   `per-keystroke wires only (liveChange, liveSearch, sliderChange); Z2UI5_CL_SMP_APP_059 puts it to work on ` &&
+                   `per-keystroke wires only (liveChange, liveSearch, sliderChange); /Z2UI5/CL_SMP_APP_059 puts it to work on ` &&
                    `a live search over a large table.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true

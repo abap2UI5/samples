@@ -97,7 +97,7 @@ CLASS /z2ui5/cl_smp_app_381 IMPLEMENTATION.
                    `calls sap.m.MessageToast.show( ) itself, and its last argument is the option object of that API 1:1 - ` &&
                    `position, collision, animation, autoClose. Configure them below and watch the object travel. ` &&
                    `The other way is client->message_toast_display( ), which carries no UI5 option at all: it carries ` &&
-                   `what an ABAP app decides, and Z2UI5_CL_SMP_APP_502 shows that side for the message box.`
+                   `what an ABAP app decides, and /Z2UI5/CL_SMP_APP_502 shows that side for the message box.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).

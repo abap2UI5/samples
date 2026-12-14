@@ -84,7 +84,7 @@ CLASS /z2ui5/cl_smp_app_073 IMPLEMENTATION.
     " would prefer it over app_start.
     SPLIT shift_left( val = ls_config-search sub = `?` ) AT `&` INTO TABLE lt_param.
 
-    DATA(lv_query) = `app_start=z2ui5_cl_smp_app_073`.
+    DATA(lv_query) = `app_start=/z2ui5/cl_smp_app_073`.
     LOOP AT lt_param INTO DATA(lv_param).
       IF lv_param IS INITIAL
       OR to_lower( substring_before( val = lv_param sub = `=` ) ) = `app_start`.

@@ -50,7 +50,7 @@ CLASS /z2ui5/cl_smp_app_112 IMPLEMENTATION.
                        ( product = `Dock Pro`     info = `sold out` ) ).
 
     view_parent->tag( `MessageStrip`
-        )->a( n = `text`     v = `SUB-APP CLASS 2 (z2ui5_cl_smp_app_112): an orange LIST - a different class ` &&
+        )->a( n = `text`     v = `SUB-APP CLASS 2 (/z2ui5/cl_smp_app_112): an orange LIST - a different class ` &&
                    `with different controls and its own data, embedded into the same detail ` &&
                    `column of the parent app.`
         )->a( n = `type`     v = `Warning`

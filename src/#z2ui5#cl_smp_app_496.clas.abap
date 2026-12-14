@@ -146,7 +146,7 @@ CLASS /z2ui5/cl_smp_app_496 IMPLEMENTATION.
       ( name  = `Source Code`
         descr = `The ABAP class behind the running app, with an ADT jump link in the dialog footer.` )
       ( name  = `View`
-        descr = `The XML view your ABAP built - what z2ui5_cl_ui5_view_builder stringified into the response.` )
+        descr = `The XML view your ABAP built - what /z2ui5/cl_ui5_view_builder stringified into the response.` )
       ( name  = `View Model`
         descr = `The model behind that view: every bound attribute of this class with its live value.` )
       ( name  = `Popup, Popover, Nest1, Nest2`
