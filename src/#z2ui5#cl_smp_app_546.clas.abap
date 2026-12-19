@@ -242,7 +242,8 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
 
     " WHERE: the search
     DATA s_db LIKE LINE OF t_db.
-    DATA temp1 TYPE xsdboolean.
+      DATA temp1 TYPE /z2ui5/cl_smp_app_546=>ty_t_product.
+    DATA temp2 TYPE xsdboolean.
     LOOP AT t_db INTO s_db.
       IF check_match( s_db ) = abap_true.
         INSERT s_db INTO TABLE t_hit.
@@ -260,7 +261,8 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
 
     " OFFSET skip UP TO top ROWS
     IF skip = 0.
-      CLEAR t_product.
+      CLEAR temp1.
+      t_product = temp1.
     ENDIF.
     LOOP AT t_hit INTO s_db FROM skip + 1.
       IF lines( t_product ) >= skip + top.
@@ -268,8 +270,8 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
       ENDIF.
       INSERT s_db INTO TABLE t_product.
     ENDLOOP.
-    temp1 = boolc( lines( t_product ) < total ).
-    more = temp1.
+    temp2 = boolc( lines( t_product ) < total ).
+    more = temp2.
 
   ENDMETHOD.
 
@@ -277,9 +279,9 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
   METHOD check_match.
 
     " the search field: the name contains the query
-    DATA temp2 TYPE xsdboolean.
-    temp2 = boolc( search IS INITIAL OR to_upper( s_product-name ) CS to_upper( search ) ).
-    result = temp2.
+    DATA temp3 TYPE xsdboolean.
+    temp3 = boolc( search IS INITIAL OR to_upper( s_product-name ) CS to_upper( search ) ).
+    result = temp3.
 
   ENDMETHOD.
 
@@ -288,16 +290,16 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
 
     " the database row of a product is its id - the rows were built that way
     DATA s_product LIKE LINE OF t_product.
-      FIELD-SYMBOLS <temp1> LIKE LINE OF t_db.
-      DATA temp2 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp2> LIKE LINE OF t_db.
+      DATA temp3 LIKE sy-tabix.
     LOOP AT t_product INTO s_product.
-      temp2 = sy-tabix.
-      READ TABLE t_db INDEX s_product-id ASSIGNING <temp1>.
-      sy-tabix = temp2.
+      temp3 = sy-tabix.
+      READ TABLE t_db INDEX s_product-id ASSIGNING <temp2>.
+      sy-tabix = temp3.
       IF sy-subrc <> 0.
         ASSERT 1 = 0.
       ENDIF.
-      <temp1>-selected = s_product-selected.
+      <temp2>-selected = s_product-selected.
     ENDLOOP.
 
   ENDMETHOD.
@@ -307,13 +309,13 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
 
     " the event names the row as the browser shows it - and t_product IS
     " what the browser shows, so the position is the row
-    DATA temp3 TYPE i.
+    DATA temp4 TYPE i.
     DATA position TYPE i.
     DATA s_product LIKE LINE OF t_product.
     FIELD-SYMBOLS <temp1> LIKE LINE OF t_product.
     DATA temp2 LIKE sy-tabix.
-    temp3 = client->get_event_arg( ).
-    position = temp3 + 1.
+    temp4 = client->get_event_arg( ).
+    position = temp4 + 1.
     IF position > lines( t_product ).
       RETURN.
     ENDIF.
@@ -356,59 +358,59 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
 
   METHOD model_init.
 
-    DATA temp4 TYPE string_table.
-    DATA t_adjective LIKE temp4.
-    DATA temp6 TYPE string_table.
-    DATA t_noun LIKE temp6.
-    DATA temp8 TYPE string_table.
-    DATA t_category LIKE temp8.
+    DATA temp5 TYPE string_table.
+    DATA t_adjective LIKE temp5.
+    DATA temp7 TYPE string_table.
+    DATA t_noun LIKE temp7.
+    DATA temp9 TYPE string_table.
+    DATA t_category LIKE temp9.
       DATA index LIKE sy-index.
-      DATA temp10 TYPE /z2ui5/cl_smp_app_546=>ty_s_product.
+      DATA temp11 TYPE /z2ui5/cl_smp_app_546=>ty_s_product.
       FIELD-SYMBOLS <temp3> LIKE LINE OF t_adjective.
-      DATA temp5 LIKE sy-tabix.
+      DATA temp4 LIKE sy-tabix.
       FIELD-SYMBOLS <temp1> LIKE LINE OF t_noun.
       DATA temp2 LIKE sy-tabix.
-      FIELD-SYMBOLS <temp6> LIKE LINE OF t_category.
-      DATA temp7 LIKE sy-tabix.
-    CLEAR temp4.
-    INSERT `Compact` INTO TABLE temp4.
-    INSERT `Classic` INTO TABLE temp4.
-    INSERT `Smart` INTO TABLE temp4.
-    INSERT `Ultra` INTO TABLE temp4.
-    INSERT `Eco` INTO TABLE temp4.
-    INSERT `Pro` INTO TABLE temp4.
-    INSERT `Mini` INTO TABLE temp4.
-    INSERT `Rugged` INTO TABLE temp4.
-    INSERT `Silent` INTO TABLE temp4.
-    INSERT `Wireless` INTO TABLE temp4.
-    t_adjective = temp4.
-    CLEAR temp6.
-    INSERT `Notebook` INTO TABLE temp6.
-    INSERT `Monitor` INTO TABLE temp6.
-    INSERT `Keyboard` INTO TABLE temp6.
-    INSERT `Mouse` INTO TABLE temp6.
-    INSERT `Printer` INTO TABLE temp6.
-    INSERT `Headset` INTO TABLE temp6.
-    INSERT `Router` INTO TABLE temp6.
-    INSERT `Webcam` INTO TABLE temp6.
-    INSERT `Speaker` INTO TABLE temp6.
-    INSERT `Docking Station` INTO TABLE temp6.
-    t_noun = temp6.
-    CLEAR temp8.
-    INSERT `Computers` INTO TABLE temp8.
-    INSERT `Displays` INTO TABLE temp8.
-    INSERT `Accessories` INTO TABLE temp8.
-    INSERT `Office` INTO TABLE temp8.
-    INSERT `Network` INTO TABLE temp8.
-    t_category = temp8.
+      FIELD-SYMBOLS <temp5> LIKE LINE OF t_category.
+      DATA temp6 LIKE sy-tabix.
+    CLEAR temp5.
+    INSERT `Compact` INTO TABLE temp5.
+    INSERT `Classic` INTO TABLE temp5.
+    INSERT `Smart` INTO TABLE temp5.
+    INSERT `Ultra` INTO TABLE temp5.
+    INSERT `Eco` INTO TABLE temp5.
+    INSERT `Pro` INTO TABLE temp5.
+    INSERT `Mini` INTO TABLE temp5.
+    INSERT `Rugged` INTO TABLE temp5.
+    INSERT `Silent` INTO TABLE temp5.
+    INSERT `Wireless` INTO TABLE temp5.
+    t_adjective = temp5.
+    CLEAR temp7.
+    INSERT `Notebook` INTO TABLE temp7.
+    INSERT `Monitor` INTO TABLE temp7.
+    INSERT `Keyboard` INTO TABLE temp7.
+    INSERT `Mouse` INTO TABLE temp7.
+    INSERT `Printer` INTO TABLE temp7.
+    INSERT `Headset` INTO TABLE temp7.
+    INSERT `Router` INTO TABLE temp7.
+    INSERT `Webcam` INTO TABLE temp7.
+    INSERT `Speaker` INTO TABLE temp7.
+    INSERT `Docking Station` INTO TABLE temp7.
+    t_noun = temp7.
+    CLEAR temp9.
+    INSERT `Computers` INTO TABLE temp9.
+    INSERT `Displays` INTO TABLE temp9.
+    INSERT `Accessories` INTO TABLE temp9.
+    INSERT `Office` INTO TABLE temp9.
+    INSERT `Network` INTO TABLE temp9.
+    t_category = temp9.
 
     DO 10000 TIMES.
       index = sy-index.
-      CLEAR temp10.
-      temp10-id = index.
-      temp5 = sy-tabix.
+      CLEAR temp11.
+      temp11-id = index.
+      temp4 = sy-tabix.
       READ TABLE t_adjective INDEX ( index MOD 10 ) + 1 ASSIGNING <temp3>.
-      sy-tabix = temp5.
+      sy-tabix = temp4.
       IF sy-subrc <> 0.
         ASSERT 1 = 0.
       ENDIF.
@@ -418,17 +420,17 @@ CLASS /z2ui5/cl_smp_app_546 IMPLEMENTATION.
       IF sy-subrc <> 0.
         ASSERT 1 = 0.
       ENDIF.
-      temp10-name = |{ <temp3> } { <temp1> } { index }|.
-      temp7 = sy-tabix.
-      READ TABLE t_category INDEX ( index MOD 5 ) + 1 ASSIGNING <temp6>.
-      sy-tabix = temp7.
+      temp11-name = |{ <temp3> } { <temp1> } { index }|.
+      temp6 = sy-tabix.
+      READ TABLE t_category INDEX ( index MOD 5 ) + 1 ASSIGNING <temp5>.
+      sy-tabix = temp6.
       IF sy-subrc <> 0.
         ASSERT 1 = 0.
       ENDIF.
-      temp10-category = <temp6>.
-      temp10-price = ( ( index * 7919 ) MOD 100000 ) / 100.
-      temp10-stock = ( index * 31 ) MOD 500.
-      INSERT temp10 INTO TABLE t_db.
+      temp11-category = <temp5>.
+      temp11-price = ( ( index * 7919 ) MOD 100000 ) / 100.
+      temp11-stock = ( index * 31 ) MOD 500.
+      INSERT temp11 INTO TABLE t_db.
     ENDDO.
 
   ENDMETHOD.

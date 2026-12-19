@@ -96,6 +96,9 @@ CLASS /z2ui5/cl_smp_app_176 IMPLEMENTATION.
       " layout table only shows once the nested view is built again. The
       " main view is not sent, it stays on screen as it is
       READ TABLE mt_layout WITH KEY fname = `AGE` ASSIGNING <age>.
+      IF <age> IS NOT ASSIGNED.
+        RETURN.
+      ENDIF.
       IF <age>-visible = `true`.
         temp5 = `false`.
       ELSE.

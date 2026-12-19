@@ -90,7 +90,7 @@ CLASS /z2ui5/cl_smp_app_061 IMPLEMENTATION.
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
     page->tag( `MessageStrip`
-        )->a( n = `text`     v = `A table typed dynamically at runtime via RTTI from a DDIC table type, with editable ` &&
+        )->a( n = `text`     v = `A table typed dynamically at runtime via RTTI from the DDIC structure SYST, with editable ` &&
                    `multi-select rows bound directly to the dynamically created data. The row type gets an extra ` &&
                    `SELKZ component at runtime, and the selection is bound to it - so it survives the roundtrip.`
         )->a( n = `type`     v = `Information`

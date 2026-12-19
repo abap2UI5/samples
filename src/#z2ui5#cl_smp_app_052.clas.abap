@@ -20,9 +20,8 @@ CLASS /z2ui5/cl_smp_app_052 DEFINITION PUBLIC.
     DATA mt_table TYPE ty_t_tab.
 
   PROTECTED SECTION.
-    DATA mv_check_popover TYPE abap_bool.
-    DATA mv_product       TYPE string.
-    DATA client           TYPE REF TO /z2ui5/if_client.
+    DATA mv_product TYPE string.
+    DATA client     TYPE REF TO /z2ui5/if_client.
 
     METHODS  set_data.
     METHODS view_display.
@@ -40,14 +39,13 @@ CLASS /z2ui5/cl_smp_app_052 IMPLEMENTATION.
 
     me->client = client.
     IF client->check_on_init( ) IS NOT INITIAL.
-      view_display( ).
       set_data( ).
+      view_display( ).
     ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ELSEIF client->check_on_event( `POPOVER_DETAIL` ) IS NOT INITIAL.
 
-      mv_check_popover = abap_true.
-      mv_product       = client->get_event_arg( 2 ).
+      mv_product = client->get_event_arg( 2 ).
       popover_display( client->get_event_arg( ) ).
     ENDIF.
 

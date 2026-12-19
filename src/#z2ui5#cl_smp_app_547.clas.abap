@@ -269,8 +269,9 @@ CLASS /z2ui5/cl_smp_app_547 IMPLEMENTATION.
     DATA s_db LIKE LINE OF t_db.
     DATA pages TYPE i.
     DATA from TYPE i.
-    DATA temp1 TYPE xsdboolean.
+    DATA temp1 TYPE /z2ui5/cl_smp_app_547=>ty_t_order.
     DATA temp2 TYPE xsdboolean.
+    DATA temp3 TYPE xsdboolean.
     LOOP AT t_db INTO s_db.
       IF check_match( s_db ) = abap_true.
         INSERT s_db INTO TABLE t_hit.
@@ -293,16 +294,17 @@ CLASS /z2ui5/cl_smp_app_547 IMPLEMENTATION.
                         val2 = nmax( val1 = 1
                                      val2 = page_number ) ).
     from = ( page_number - 1 ) * 100 + 1.
-    CLEAR t_order.
+    CLEAR temp1.
+    t_order = temp1.
     LOOP AT t_hit INTO s_db FROM from TO from + 99.
       INSERT s_db INTO TABLE t_order.
     ENDLOOP.
 
     page_text    = |Page { page_number } of { pages }|.
-    temp1 = boolc( page_number > 1 ).
-    has_previous = temp1.
-    temp2 = boolc( page_number < pages ).
-    has_next     = temp2.
+    temp2 = boolc( page_number > 1 ).
+    has_previous = temp2.
+    temp3 = boolc( page_number < pages ).
+    has_next     = temp3.
 
   ENDMETHOD.
 
@@ -311,12 +313,12 @@ CLASS /z2ui5/cl_smp_app_547 IMPLEMENTATION.
 
     " the search field: the customer or the city contains the query
     DATA query TYPE string.
-    DATA temp3 TYPE xsdboolean.
+    DATA temp4 TYPE xsdboolean.
     query = to_upper( search ).
-    temp3 = boolc( query IS INITIAL
+    temp4 = boolc( query IS INITIAL
 OR to_upper( s_order-customer ) CS query
 OR to_upper( s_order-city ) CS query ).
-    result = temp3.
+    result = temp4.
 
   ENDMETHOD.
 
@@ -325,20 +327,20 @@ OR to_upper( s_order-city ) CS query ).
 
     " the link names the row as the grid shows it - and t_order IS the
     " page the grid shows, so the position is the row
-    DATA temp1 TYPE i.
+    DATA temp2 TYPE i.
     DATA position TYPE i.
     DATA s_order LIKE LINE OF t_order.
     FIELD-SYMBOLS <temp1> LIKE LINE OF t_order.
-    DATA temp2 LIKE sy-tabix.
-    temp1 = client->get_event_arg( ).
-    position = temp1 + 1.
+    DATA temp3 LIKE sy-tabix.
+    temp2 = client->get_event_arg( ).
+    position = temp2 + 1.
     IF position > lines( t_order ).
       RETURN.
     ENDIF.
 
-    temp2 = sy-tabix.
+    temp3 = sy-tabix.
     READ TABLE t_order INDEX position ASSIGNING <temp1>.
-    sy-tabix = temp2.
+    sy-tabix = temp3.
     IF sy-subrc <> 0.
       ASSERT 1 = 0.
     ENDIF.
@@ -351,83 +353,83 @@ OR to_upper( s_order-city ) CS query ).
 
   METHOD model_init.
 
-    DATA temp2 TYPE string_table.
-    DATA t_customer LIKE temp2.
-    DATA temp4 TYPE string_table.
-    DATA t_city LIKE temp4.
-    DATA temp6 TYPE string_table.
-    DATA t_status LIKE temp6.
-    DATA temp8 TYPE d.
-    DATA start LIKE temp8.
+    DATA temp3 TYPE string_table.
+    DATA t_customer LIKE temp3.
+    DATA temp5 TYPE string_table.
+    DATA t_city LIKE temp5.
+    DATA temp7 TYPE string_table.
+    DATA t_status LIKE temp7.
+    DATA temp9 TYPE d.
+    DATA start LIKE temp9.
       DATA index LIKE sy-index.
-      DATA temp9 TYPE /z2ui5/cl_smp_app_547=>ty_s_order.
-      FIELD-SYMBOLS <temp3> LIKE LINE OF t_customer.
-      DATA temp5 LIKE sy-tabix.
-      FIELD-SYMBOLS <temp6> LIKE LINE OF t_city.
-      DATA temp7 LIKE sy-tabix.
-      FIELD-SYMBOLS <temp8> LIKE LINE OF t_status.
-      DATA temp10 LIKE sy-tabix.
-    CLEAR temp2.
-    INSERT `Adler GmbH` INTO TABLE temp2.
-    INSERT `Berger AG` INTO TABLE temp2.
-    INSERT `Calder Ltd` INTO TABLE temp2.
-    INSERT `Dumont SA` INTO TABLE temp2.
-    INSERT `Eriksen AB` INTO TABLE temp2.
-    INSERT `Ferrari Srl` INTO TABLE temp2.
-    INSERT `Garcia SL` INTO TABLE temp2.
-    INSERT `Hansen A/S` INTO TABLE temp2.
-    INSERT `Ivanov OOO` INTO TABLE temp2.
-    INSERT `Jansen BV` INTO TABLE temp2.
-    t_customer = temp2.
-    CLEAR temp4.
-    INSERT `Berlin` INTO TABLE temp4.
-    INSERT `Zurich` INTO TABLE temp4.
-    INSERT `London` INTO TABLE temp4.
-    INSERT `Paris` INTO TABLE temp4.
-    INSERT `Stockholm` INTO TABLE temp4.
-    INSERT `Milan` INTO TABLE temp4.
-    INSERT `Madrid` INTO TABLE temp4.
-    INSERT `Copenhagen` INTO TABLE temp4.
-    INSERT `Vienna` INTO TABLE temp4.
-    INSERT `Amsterdam` INTO TABLE temp4.
-    t_city = temp4.
-    CLEAR temp6.
-    INSERT `New` INTO TABLE temp6.
-    INSERT `In Process` INTO TABLE temp6.
-    INSERT `Shipped` INTO TABLE temp6.
-    INSERT `Delivered` INTO TABLE temp6.
-    t_status = temp6.
-    temp8 = `20250101`.
-    start = temp8.
+      DATA temp10 TYPE /z2ui5/cl_smp_app_547=>ty_s_order.
+      FIELD-SYMBOLS <temp4> LIKE LINE OF t_customer.
+      DATA temp6 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp7> LIKE LINE OF t_city.
+      DATA temp8 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp9> LIKE LINE OF t_status.
+      DATA temp11 LIKE sy-tabix.
+    CLEAR temp3.
+    INSERT `Adler GmbH` INTO TABLE temp3.
+    INSERT `Berger AG` INTO TABLE temp3.
+    INSERT `Calder Ltd` INTO TABLE temp3.
+    INSERT `Dumont SA` INTO TABLE temp3.
+    INSERT `Eriksen AB` INTO TABLE temp3.
+    INSERT `Ferrari Srl` INTO TABLE temp3.
+    INSERT `Garcia SL` INTO TABLE temp3.
+    INSERT `Hansen A/S` INTO TABLE temp3.
+    INSERT `Ivanov OOO` INTO TABLE temp3.
+    INSERT `Jansen BV` INTO TABLE temp3.
+    t_customer = temp3.
+    CLEAR temp5.
+    INSERT `Berlin` INTO TABLE temp5.
+    INSERT `Zurich` INTO TABLE temp5.
+    INSERT `London` INTO TABLE temp5.
+    INSERT `Paris` INTO TABLE temp5.
+    INSERT `Stockholm` INTO TABLE temp5.
+    INSERT `Milan` INTO TABLE temp5.
+    INSERT `Madrid` INTO TABLE temp5.
+    INSERT `Copenhagen` INTO TABLE temp5.
+    INSERT `Vienna` INTO TABLE temp5.
+    INSERT `Amsterdam` INTO TABLE temp5.
+    t_city = temp5.
+    CLEAR temp7.
+    INSERT `New` INTO TABLE temp7.
+    INSERT `In Process` INTO TABLE temp7.
+    INSERT `Shipped` INTO TABLE temp7.
+    INSERT `Delivered` INTO TABLE temp7.
+    t_status = temp7.
+    temp9 = `20250101`.
+    start = temp9.
 
     DO 10000 TIMES.
       index = sy-index.
-      CLEAR temp9.
-      temp9-id = index.
-      temp5 = sy-tabix.
-      READ TABLE t_customer INDEX ( ( index * 7 ) MOD 10 ) + 1 ASSIGNING <temp3>.
-      sy-tabix = temp5.
+      CLEAR temp10.
+      temp10-id = index.
+      temp6 = sy-tabix.
+      READ TABLE t_customer INDEX ( ( index * 7 ) MOD 10 ) + 1 ASSIGNING <temp4>.
+      sy-tabix = temp6.
       IF sy-subrc <> 0.
         ASSERT 1 = 0.
       ENDIF.
-      temp9-customer = <temp3>.
-      temp7 = sy-tabix.
-      READ TABLE t_city INDEX ( ( index * 3 ) MOD 10 ) + 1 ASSIGNING <temp6>.
-      sy-tabix = temp7.
+      temp10-customer = <temp4>.
+      temp8 = sy-tabix.
+      READ TABLE t_city INDEX ( ( index * 3 ) MOD 10 ) + 1 ASSIGNING <temp7>.
+      sy-tabix = temp8.
       IF sy-subrc <> 0.
         ASSERT 1 = 0.
       ENDIF.
-      temp9-city = <temp6>.
-      temp10 = sy-tabix.
-      READ TABLE t_status INDEX ( index MOD 4 ) + 1 ASSIGNING <temp8>.
-      sy-tabix = temp10.
+      temp10-city = <temp7>.
+      temp11 = sy-tabix.
+      READ TABLE t_status INDEX ( index MOD 4 ) + 1 ASSIGNING <temp9>.
+      sy-tabix = temp11.
       IF sy-subrc <> 0.
         ASSERT 1 = 0.
       ENDIF.
-      temp9-status = <temp8>.
-      temp9-amount = ( ( index * 6151 ) MOD 500000 ) / 100.
-      temp9-created = start + ( ( index * 13 ) MOD 365 ).
-      INSERT temp9 INTO TABLE t_db.
+      temp10-status = <temp9>.
+      temp10-amount = ( ( index * 6151 ) MOD 500000 ) / 100.
+      temp10-created = start + ( ( index * 13 ) MOD 365 ).
+      INSERT temp10 INTO TABLE t_db.
     ENDDO.
 
   ENDMETHOD.
