@@ -43,8 +43,10 @@ could not reach:
 `e2e/expected.mjs`, each entry with its reason: the apps that are not
 standalone (they are driven by the flow of their caller), the one that fails
 on purpose (`z2ui5_cl_smp_app_464` - only its own two errors are tolerated),
-and the console lines the harness itself causes. Add to it only with a reason
-a reader can check.
+and the console lines that are not a sample's: those the harness itself
+causes, and one UI5 causes in a newer Chromium (the empty `unload` listener of
+`sap/ui/core/ResizeHandler.js`, reported as a permissions-policy violation
+since Chromium 161). Add to it only with a reason a reader can check.
 
 ## Why the harness is built this way
 
