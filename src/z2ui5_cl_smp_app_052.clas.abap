@@ -20,9 +20,8 @@ CLASS z2ui5_cl_smp_app_052 DEFINITION PUBLIC.
     DATA mt_table TYPE ty_t_tab.
 
   PROTECTED SECTION.
-    DATA mv_check_popover TYPE abap_bool.
-    DATA mv_product       TYPE string.
-    DATA client           TYPE REF TO z2ui5_if_client.
+    DATA mv_product TYPE string.
+    DATA client     TYPE REF TO z2ui5_if_client.
 
     METHODS  set_data.
     METHODS view_display.
@@ -46,8 +45,7 @@ CLASS z2ui5_cl_smp_app_052 IMPLEMENTATION.
       view_display( ).
     ELSEIF client->check_on_event( `POPOVER_DETAIL` ).
 
-      mv_check_popover = abap_true.
-      mv_product       = client->get_event_arg( 2 ).
+      mv_product = client->get_event_arg( 2 ).
       popover_display( client->get_event_arg( ) ).
     ENDIF.
 
