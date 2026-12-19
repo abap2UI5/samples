@@ -32,7 +32,7 @@ CLASS z2ui5_cl_smp_app_050 IMPLEMENTATION.
     ELSEIF client->check_on_navigated( ).
       view_display( ).
     ELSEIF client->check_on_event( `BUTTON_POST` ).
-      client->message_toast_display( |{ product } { quantity } - send to the server| ).
+      client->message_toast_display( |{ product } { quantity } - sent to the server| ).
     ENDIF.
 
   ENDMETHOD.
