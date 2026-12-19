@@ -284,7 +284,7 @@ CLASS /z2ui5/cl_smp_app_547 IMPLEMENTATION.
                         val2 = nmax( val1 = 1
                                      val2 = page_number ) ).
     DATA(from) = ( page_number - 1 ) * 100 + 1.
-    CLEAR t_order.
+    t_order = VALUE #( ).
     LOOP AT t_hit INTO s_db FROM from TO from + 99.
       INSERT s_db INTO TABLE t_order.
     ENDLOOP.
