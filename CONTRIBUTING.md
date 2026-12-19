@@ -16,9 +16,12 @@ The short version:
 npm ci
 npm run check        # everything CI runs, in order: the framework pin, abaplint
                      # (Standard and Cloud), the abap2UI5 linter, the AGENTS.md
-                     # structure, the keyword lines, the generated overview app,
-                     # SAMPLES.md and catalogue.json, the prose, the docs links,
-                     # the app rules and the rename test
+                     # structure, orphaned classes, the keyword lines and API
+                     # keywords, the markers, the page titles, the generated
+                     # overview app, SAMPLES.md and catalogue.json, the
+                     # exercises, the derived catalogue, the prose, the docs
+                     # links, the app rules, the ATC checks, the app patterns,
+                     # the script self-tests and the rename test
 npm run launchpad    # regenerate the overview app, SAMPLES.md, catalogue.json
                      # and the derived catalogue after any change to a sample
 ```
