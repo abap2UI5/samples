@@ -280,7 +280,7 @@ CLASS z2ui5_cl_smp_app_070 IMPLEMENTATION.
       WHEN `FILTER`.
         set_filter( ).
       WHEN `SELKZ`.
-        client->message_toast_display( |'Event SELKZ' { lv_selkz } | ).
+        client->message_toast_display( |Event SELKZ { lv_selkz }| ).
         set_selkz( lv_selkz ).
       WHEN `ROW_ACTION_ITEM_NAVIGATION`.
         client->message_toast_display( |Event ROW_ACTION_ITEM_NAVIGATION Row ID { client->get_event_arg( ) }| ).

@@ -255,7 +255,7 @@ CLASS z2ui5_cl_smp_app_546 IMPLEMENTATION.
 
     " OFFSET skip UP TO top ROWS
     IF skip = 0.
-      CLEAR t_product.
+      t_product = VALUE #( ).
     ENDIF.
     LOOP AT t_hit INTO s_db FROM skip + 1.
       IF lines( t_product ) >= skip + top.
