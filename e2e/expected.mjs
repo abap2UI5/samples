@@ -45,6 +45,10 @@ export const NOISE = [
     why: 'library manifests (sap/f, ...) a source-only UI5 does not serve; a 404 of a resource the BACKEND serves is caught by its HTTP status instead',
   },
   {
+    re: /^Permissions policy violation: unload is not allowed in this document\.$/,
+    why: 'UI5 itself, not a sample and not the abap2UI5 frontend: sap/ui/core/ResizeHandler.js (line 68 in 1.154) registers an EMPTY window "unload" listener, deprecated since 1.119 and kept only to keep the BFCache behaviour stable. Chromium 161 (Playwright 1.66.1, revision 1260; 1.64.1 bundled Chromium 158) disallows unload by default and logs this line once per page - the listener does nothing, so nothing is lost. Remove when UI5 drops that listener',
+  },
+  {
     re: /is not of type "sap\.ui\.core\.Popup\.Dock"/,
     apps: ['z2ui5_cl_smp_app_381'],
     why: 'the harness UI5 names the Popup.Dock values by their keys (CenterBottom) and logs the 1.71 form "center bottom" the sample passes - the sample targets 1.71, where that is the enum value, and the newer Popup lower-cases either form before positioning, so the toast still docks as asked',
