@@ -1273,12 +1273,13 @@ purely so a sample could point a dynamic type at something, was **removed on
 2026-09-22** — nothing here ever named it.
 
 Where a sample genuinely needs a **type name computed at runtime**
-(`CREATE DATA … TYPE STANDARD TABLE OF (name)`), it names a table that is
-already on every system the sample runs on. Today that is
-`Z2UI5_CL_SMP_APP_061`, which names `Z2UI5_T_01` — abap2UI5's own draft table,
-borrowed as *a name that exists*, not used as an API: the sample only reads its
-shape, never its rows, and if the framework ever changes the table the sample
-changes the string. Say that in the sample, as 061 does. Data a sample needs
+(`describe_by_name( name )`, `CREATE DATA … TYPE (name)`), it names a
+dictionary type that is already on every system the sample runs on. Today that
+is `Z2UI5_CL_SMP_APP_061`, which names `SYST` — the structure behind `sy`,
+present on every release abap2UI5 runs on, ABAP Cloud included. It named
+`Z2UI5_T_01`, abap2UI5's own draft table, until 2026-10-22; a framework table
+is no API (building-apps guide, section 5), so it does not stand in for one.
+Say in the sample why the name it uses exists, as 061 does. Data a sample needs
 for its own sake is built in ABAP — `VALUE #( ( … ) ( … ) )` in `model_init( )` —
 never selected from the dictionary.
 
