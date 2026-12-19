@@ -65,6 +65,9 @@ CLASS z2ui5_cl_smp_app_176 IMPLEMENTATION.
       " layout table only shows once the nested view is built again. The
       " main view is not sent, it stays on screen as it is
       ASSIGN mt_layout[ fname = `AGE` ] TO FIELD-SYMBOL(<age>).
+      IF <age> IS NOT ASSIGNED.
+        RETURN.
+      ENDIF.
       <age>-visible = COND #( WHEN <age>-visible = `true` THEN `false` ELSE `true` ).
       nest_view_display( ).
 
