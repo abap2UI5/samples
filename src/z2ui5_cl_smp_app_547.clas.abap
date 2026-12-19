@@ -14,7 +14,7 @@ CLASS z2ui5_cl_smp_app_547 DEFINITION PUBLIC.
         amount   TYPE p LENGTH 10 DECIMALS 2,
         created  TYPE d,
       END OF ty_s_order.
-    TYPES ty_t_order TYPE STANDARD TABLE OF ty_s_order WITH EMPTY KEY.
+    TYPES ty_t_order TYPE STANDARD TABLE OF ty_s_order WITH DEFAULT KEY.
 
     "! the page shown - exactly what the grid holds
     DATA t_order TYPE ty_t_order.
@@ -60,22 +60,22 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       " the app's own order: the newest first
       sort = `CREATED`.
       page_number = 1.
       load( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( `PAGE` ).
+    ELSEIF client->check_on_event( `PAGE` ) IS NOT INITIAL.
       on_page( ).
-    ELSEIF client->check_on_event( `SEARCH` ).
+    ELSEIF client->check_on_event( `SEARCH` ) IS NOT INITIAL.
       on_search( ).
-    ELSEIF client->check_on_event( `SORT` ).
+    ELSEIF client->check_on_event( `SORT` ) IS NOT INITIAL.
       on_sort( ).
-    ELSEIF client->check_on_event( `OPEN` ).
+    ELSEIF client->check_on_event( `OPEN` ) IS NOT INITIAL.
       on_open( ).
     ENDIF.
 
@@ -84,14 +84,18 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA table TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA columns TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:table`  v = `sap.ui.table` ).
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Grid Table - 10,000 Rows in Pages, Search and Sort on Server`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -107,7 +111,7 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(table) = page->ele( n = `Table` ns = `table`
+    table = page->ele( n = `Table` ns = `table`
         )->a( n = `rows`            v = client->_bind( t_order )
         )->a( n = `selectionMode`   v = `None`
         )->a( n = `visibleRowCount` v = `15`
@@ -164,7 +168,7 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
 
     " no sortProperty and no filterProperty: a column menu would sort and
     " filter the page the browser holds - the app does it over all rows
-    DATA(columns) = table->ele( n = `columns` ns = `table` ).
+    columns = table->ele( n = `columns` ns = `table` ).
 
     columns->ele( n = `Column` ns = `table`
         )->a( n = `width`          v = `6rem`
@@ -262,7 +266,13 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
     DATA t_hit TYPE ty_t_order.
 
     " WHERE: the search
-    LOOP AT t_db INTO DATA(s_db).
+    DATA s_db LIKE LINE OF t_db.
+    DATA pages TYPE i.
+    DATA from TYPE i.
+    DATA temp1 TYPE z2ui5_cl_smp_app_547=>ty_t_order.
+    DATA temp2 TYPE xsdboolean.
+    DATA temp3 TYPE xsdboolean.
+    LOOP AT t_db INTO s_db.
       IF check_match( s_db ) = abap_true.
         INSERT s_db INTO TABLE t_hit.
       ENDIF.
@@ -278,20 +288,23 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
     ENDCASE.
 
     " OFFSET ( page - 1 ) * 100 UP TO 100 ROWS
-    DATA(pages) = nmax( val1 = 1
+    pages = nmax( val1 = 1
                         val2 = ( total + 99 ) DIV 100 ).
     page_number = nmin( val1 = pages
                         val2 = nmax( val1 = 1
                                      val2 = page_number ) ).
-    DATA(from) = ( page_number - 1 ) * 100 + 1.
-    t_order = VALUE #( ).
+    from = ( page_number - 1 ) * 100 + 1.
+    CLEAR temp1.
+    t_order = temp1.
     LOOP AT t_hit INTO s_db FROM from TO from + 99.
       INSERT s_db INTO TABLE t_order.
     ENDLOOP.
 
     page_text    = |Page { page_number } of { pages }|.
-    has_previous = xsdbool( page_number > 1 ).
-    has_next     = xsdbool( page_number < pages ).
+    temp2 = boolc( page_number > 1 ).
+    has_previous = temp2.
+    temp3 = boolc( page_number < pages ).
+    has_next     = temp3.
 
   ENDMETHOD.
 
@@ -299,10 +312,13 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
   METHOD check_match.
 
     " the search field: the customer or the city contains the query
-    DATA(query) = to_upper( search ).
-    result = xsdbool( query IS INITIAL
-                      OR to_upper( s_order-customer ) CS query
-                      OR to_upper( s_order-city ) CS query ).
+    DATA query TYPE string.
+    DATA temp4 TYPE xsdboolean.
+    query = to_upper( search ).
+    temp4 = boolc( query IS INITIAL
+OR to_upper( s_order-customer ) CS query
+OR to_upper( s_order-city ) CS query ).
+    result = temp4.
 
   ENDMETHOD.
 
@@ -311,12 +327,24 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
 
     " the link names the row as the grid shows it - and t_order IS the
     " page the grid shows, so the position is the row
-    DATA(position) = CONV i( client->get_event_arg( ) ) + 1.
+    DATA temp2 TYPE i.
+    DATA position TYPE i.
+    DATA s_order LIKE LINE OF t_order.
+    FIELD-SYMBOLS <temp1> LIKE LINE OF t_order.
+    DATA temp3 LIKE sy-tabix.
+    temp2 = client->get_event_arg( ).
+    position = temp2 + 1.
     IF position > lines( t_order ).
       RETURN.
     ENDIF.
 
-    DATA(s_order) = t_order[ position ].
+    temp3 = sy-tabix.
+    READ TABLE t_order INDEX position ASSIGNING <temp1>.
+    sy-tabix = temp3.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    s_order = <temp1>.
     client->message_box_display( |Order { s_order-id }: { s_order-customer }, { s_order-city }, | &&
                                  |{ s_order-status }, { s_order-amount } EUR.| ).
 
@@ -325,21 +353,83 @@ CLASS z2ui5_cl_smp_app_547 IMPLEMENTATION.
 
   METHOD model_init.
 
-    DATA(t_customer) = VALUE string_table( ( `Adler GmbH` ) ( `Berger AG` ) ( `Calder Ltd` ) ( `Dumont SA` ) ( `Eriksen AB` )
-                                           ( `Ferrari Srl` ) ( `Garcia SL` ) ( `Hansen A/S` ) ( `Ivanov OOO` ) ( `Jansen BV` ) ).
-    DATA(t_city) = VALUE string_table( ( `Berlin` ) ( `Zurich` ) ( `London` ) ( `Paris` ) ( `Stockholm` )
-                                       ( `Milan` ) ( `Madrid` ) ( `Copenhagen` ) ( `Vienna` ) ( `Amsterdam` ) ).
-    DATA(t_status) = VALUE string_table( ( `New` ) ( `In Process` ) ( `Shipped` ) ( `Delivered` ) ).
-    DATA(start) = CONV d( `20250101` ).
+    DATA temp3 TYPE string_table.
+    DATA t_customer LIKE temp3.
+    DATA temp5 TYPE string_table.
+    DATA t_city LIKE temp5.
+    DATA temp7 TYPE string_table.
+    DATA t_status LIKE temp7.
+    DATA temp9 TYPE d.
+    DATA start LIKE temp9.
+      DATA index LIKE sy-index.
+      DATA temp10 TYPE z2ui5_cl_smp_app_547=>ty_s_order.
+      FIELD-SYMBOLS <temp4> LIKE LINE OF t_customer.
+      DATA temp6 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp7> LIKE LINE OF t_city.
+      DATA temp8 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp9> LIKE LINE OF t_status.
+      DATA temp11 LIKE sy-tabix.
+    CLEAR temp3.
+    INSERT `Adler GmbH` INTO TABLE temp3.
+    INSERT `Berger AG` INTO TABLE temp3.
+    INSERT `Calder Ltd` INTO TABLE temp3.
+    INSERT `Dumont SA` INTO TABLE temp3.
+    INSERT `Eriksen AB` INTO TABLE temp3.
+    INSERT `Ferrari Srl` INTO TABLE temp3.
+    INSERT `Garcia SL` INTO TABLE temp3.
+    INSERT `Hansen A/S` INTO TABLE temp3.
+    INSERT `Ivanov OOO` INTO TABLE temp3.
+    INSERT `Jansen BV` INTO TABLE temp3.
+    t_customer = temp3.
+    CLEAR temp5.
+    INSERT `Berlin` INTO TABLE temp5.
+    INSERT `Zurich` INTO TABLE temp5.
+    INSERT `London` INTO TABLE temp5.
+    INSERT `Paris` INTO TABLE temp5.
+    INSERT `Stockholm` INTO TABLE temp5.
+    INSERT `Milan` INTO TABLE temp5.
+    INSERT `Madrid` INTO TABLE temp5.
+    INSERT `Copenhagen` INTO TABLE temp5.
+    INSERT `Vienna` INTO TABLE temp5.
+    INSERT `Amsterdam` INTO TABLE temp5.
+    t_city = temp5.
+    CLEAR temp7.
+    INSERT `New` INTO TABLE temp7.
+    INSERT `In Process` INTO TABLE temp7.
+    INSERT `Shipped` INTO TABLE temp7.
+    INSERT `Delivered` INTO TABLE temp7.
+    t_status = temp7.
+    temp9 = `20250101`.
+    start = temp9.
 
     DO 10000 TIMES.
-      DATA(index) = sy-index.
-      INSERT VALUE #( id       = index
-                      customer = t_customer[ ( ( index * 7 ) MOD 10 ) + 1 ]
-                      city     = t_city[ ( ( index * 3 ) MOD 10 ) + 1 ]
-                      status   = t_status[ ( index MOD 4 ) + 1 ]
-                      amount   = ( ( index * 6151 ) MOD 500000 ) / 100
-                      created  = start + ( ( index * 13 ) MOD 365 ) ) INTO TABLE t_db.
+      index = sy-index.
+      CLEAR temp10.
+      temp10-id = index.
+      temp6 = sy-tabix.
+      READ TABLE t_customer INDEX ( ( index * 7 ) MOD 10 ) + 1 ASSIGNING <temp4>.
+      sy-tabix = temp6.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp10-customer = <temp4>.
+      temp8 = sy-tabix.
+      READ TABLE t_city INDEX ( ( index * 3 ) MOD 10 ) + 1 ASSIGNING <temp7>.
+      sy-tabix = temp8.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp10-city = <temp7>.
+      temp11 = sy-tabix.
+      READ TABLE t_status INDEX ( index MOD 4 ) + 1 ASSIGNING <temp9>.
+      sy-tabix = temp11.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp10-status = <temp9>.
+      temp10-amount = ( ( index * 6151 ) MOD 500000 ) / 100.
+      temp10-created = start + ( ( index * 13 ) MOD 365 ).
+      INSERT temp10 INTO TABLE t_db.
     ENDDO.
 
   ENDMETHOD.
