@@ -67,14 +67,6 @@ fs.writeFileSync(path.join(A2, 'e2e-downport.jsonc'), JSON.stringify(cfg, null, 
 console.log('e2e-build: downporting to v702 ...');
 for (let i = 0; i < 3; i++) fix('npx abaplint e2e-downport.jsonc --fix');
 fs.rmSync(path.join(A2, 'e2e-downport.jsonc'), { force: true });
-// the transpiler cannot raise cx_sy_itab_line_not_found - the framework's own fixup
-for (const f of fs.readdirSync(downport)) {
-  if (!f.endsWith('.abap')) continue;
-  const p = path.join(downport, f);
-  fs.writeFileSync(p, fs.readFileSync(p, 'utf8')
-    .replace(/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/g, ' ASSERT 1 = 0')
-    .replace(/[ \t]+$/gm, ''));
-}
 
 // 4. transpile with the framework's own config (it folds node/srv in first);
 //    an older pin still ships the runtime ASSIGN shim and needs it applied
