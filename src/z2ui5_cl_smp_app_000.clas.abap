@@ -1,5 +1,5 @@
 " @keywords overview launchpad catalogue index all samples search start tiles
-" @summary Every sample in this repository as a searchable list, grouped along the learning path - the app the other 135 are reached from.
+" @summary Every sample in this repository as a searchable list, grouped along the learning path - the app the other 145 are reached from.
 CLASS z2ui5_cl_smp_app_000 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -764,6 +764,7 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       ( group = `Get your data on screen` header = `Binding` sub = `Currency Amounts (sap.ui.model.type.Currency)` keywords = `amount decimals leading zeros number format _bind_path` intro = `` path = `src` app = `cl_smp_app_067` )
       ( group = `Get your data on screen` header = `Binding` sub = `Dynamic Table Typed at Runtime (RTTI)` keywords = `generic data reference create data ddic dynamic itab rtti handle selkz` intro = `` path = `src` app = `cl_smp_app_061` )
       ( group = `Get your data on screen` header = `Binding` sub = `Expression Binding, Types and Composite Parts` keywords = `formatter parts conditional regexp visible enabled syntax _bind_path` intro = `` path = `src` app = `cl_smp_app_027` )
+      ( group = `Get your data on screen` header = `Binding` sub = `Literal Text Beside a Binding (escape_literal)` keywords = `literal text escape curly brace user input title mixed binding escape_literal` intro = `` path = `src` app = `cl_smp_app_558` )
       ( group = `Get your data on screen` header = `Binding` sub = `Model setSizeLimit for Large Tables (A)` keywords = `combobox jsonmodel size limit large itab 100 entries set_size_limit` intro = `` path = `src` app = `cl_smp_app_071` )
       ( group = `Get your data on screen` header = `Binding`
         sub = `Omit Initial Values`
@@ -862,6 +863,11 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         path = `src` app = `cl_smp_app_541` )
       ( group = `Talk to the user` header = `Event` sub = `Control Objects in t_arg (FacetFilter)` keywords = `facetfilter filter object marshalling selected items` intro = `` path = `src` app = `cl_smp_app_197` )
       ( group = `Talk to the user` header = `Event` sub = `Custom Data Attached to Controls` keywords = `customdata data app namespace attach control list template t_arg` intro = `` path = `src` app = `cl_smp_app_536` )
+      ( group = `Talk to the user` header = `Event`
+        sub = `Debounce a Per-Keystroke Wire (debounce_ms)`
+        keywords = `livechange keystroke typing delay pause throttle search roundtrip debounce_ms check_queue_last s_ctrl`
+        intro = ``
+        path = `src` app = `cl_smp_app_555` )
       ( group = `Talk to the user` header = `Event` sub = `Expressions, Formatters and Literals in t_arg` keywords = `argument expression formatter object literal row context t_arg require` intro = `` path = `src` app = `cl_smp_app_537` )
       ( group = `Talk to the user` header = `Event` sub = `Extra Arguments with t_arg` keywords = `argument parameter payload event data fixed value` intro = `` path = `src` app = `cl_smp_app_167` )
       ( group = `Talk to the user` header = `Event` sub = `Keep the Last Keystroke with check_queue_last` keywords = `livechange keystroke queue busy roundtrip dropped event check_queue_last s_ctrl` intro = `` path = `src` app = `cl_smp_app_511` )
@@ -873,6 +879,11 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         intro = ``
         path = `src` app = `cl_smp_app_506` )
       ( group = `Talk to the user` header = `Event` sub = `Prevent Default per Column` keywords = `grid table sort column prevent default expression prevent_default_expr backend sort client sort per column` intro = `` path = `src` app = `cl_smp_app_505` )
+      ( group = `Talk to the user` header = `Event`
+        sub = `Read a Control in Another View Slot (slotValue) (A)`
+        keywords = `slot dialog control value getter id unbound textpath slotvalue slotbyid popup_display popup_close`
+        intro = ``
+        path = `src` app = `cl_smp_app_559` )
       ( group = `Talk to the user` header = `Menu` sub = `Full Path of the Selected Item (A)` keywords = `menuitem nested submenu textpath controller path control_global` intro = `` path = `src` app = `cl_smp_app_473` )
       ( group = `Talk to the user` header = `Menu` sub = `Menu as Popover with core:require` keywords = `menu menuitem popover button messagetoast require module popover_display` intro = `` path = `src` app = `cl_smp_app_163` )
       ( group = `Talk to the user` header = `Message` sub = `Message Model and MessageManager (C)` keywords = `messagemanager validation target field state central model _bind_path` intro = `` path = `src` app = `cl_smp_app_467` )
@@ -883,13 +894,18 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         keywords = `messagebox global object control_global follow_up_action options icon contentwidth textdirection closeonnavigation dependenton actions onclose`
         intro = ``
         path = `src` app = `cl_smp_app_512` )
-      ( group = `Talk to the user` header = `Message` sub = `MessageBox, Types and Custom Actions` keywords = `confirm warning error success information dialog action onclose message_box_display` intro = `` path = `src` app = `cl_smp_app_382` )
+      ( group = `Talk to the user` header = `Message` sub = `MessageBox, Types and Custom Actions` keywords = `confirm warning error success information dialog action icon onclose message_box_display` intro = `` path = `src` app = `cl_smp_app_382` )
       ( group = `Talk to the user` header = `Message` sub = `MessagePopover URL Policy (A)` keywords = `url policy link security validator relative allow deny control_by_id` intro = `` path = `src` app = `cl_smp_app_474` )
       ( group = `Talk to the user` header = `Message`
         sub = `MessageToast via the Global Object (A)`
         keywords = `toast notification global object control_global follow_up_action options duration position animation anchor collision class css template`
         intro = ``
         path = `src` app = `cl_smp_app_381` )
+      ( group = `Talk to the user` header = `Message`
+        sub = `MessageToast, Duration and Close Event`
+        keywords = `toast notification saved confirm duration milliseconds onclose closed event message_toast_display`
+        intro = ``
+        path = `src` app = `cl_smp_app_557` )
       ( group = `Talk to the user` header = `Message`
         sub = `MessageView and MessagePopover (A)`
         keywords = `messagepopover messageitem dialog grouped message list popup_close popup_display popover_close popover_display`
@@ -927,7 +943,7 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
         intro = `More than one view and more than one app: navigation and app calls, views nested inside views, and the small things that decide where the user is looking - focus, scrolling, a timer.`
         path = `src` app = `cl_smp_app_421` )
       ( group = `Move through the app` header = `Focus` sub = `Jump to the Next Input on Enter (A)` keywords = `cursor enter tab next field form set_focus` intro = `` path = `src` app = `cl_smp_app_189` )
-      ( group = `Move through the app` header = `Focus` sub = `Set Focus and Select Text in an Input (A)` keywords = `cursor set_focus selection position textfield` intro = `` path = `src` app = `cl_smp_app_133` )
+      ( group = `Move through the app` header = `Focus` sub = `Set Focus and Select Text in an Input (A)` keywords = `cursor set_focus selection position textfield s_focus read back enter` intro = `` path = `src` app = `cl_smp_app_133` )
       ( group = `Move through the app` header = `Hash`
         sub = `App State, Bookmark and Share (A)`
         keywords = `app state url bookmark share clipboard copy link restore deep link reload app_state_set_active app_state_get_href sap-iapp-state sap-xapp-state switch off event form clipboard_copy`
@@ -943,11 +959,26 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       ( group = `Move through the app` header = `Navigation` sub = `Call and Leave Apps (nav_app_call)` keywords = `nav_app_call nav_app_leave sub app stack call back` intro = `` path = `src` app = `cl_smp_app_024` )
       ( group = `Move through the app` header = `Navigation` sub = `Data Loss Protection on Leaving (A,C)` keywords = `dirty unsaved changes leave confirmation warning set_focus popup_display popup_close` intro = `` path = `src` app = `cl_smp_app_279` )
       ( group = `Move through the app` header = `Navigation`
+        sub = `Messages Across a Navigation (keep_messages)`
+        keywords = `toast message lost dropped survive saved confirmation keep_messages get_app_prev nav_app_call`
+        intro = ``
+        path = `src` app = `cl_smp_app_552` )
+      ( group = `Move through the app` header = `Navigation`
         sub = `Page Transitions (view_display transition) (A)`
         keywords = `transition animation slide fade flip navcontainer transition_back nav_app_leave nav_app_call hash_routing`
         intro = ``
         path = `src` app = `cl_smp_app_531` )
       ( group = `Move through the app` header = `Navigation` sub = `Return Data and Events to the Caller` keywords = `r_data r_event_data nav_app_leave result return event payload nav_app_call` intro = `` path = `src` app = `cl_smp_app_488` )
+      ( group = `Move through the app` header = `Navigation`
+        sub = `Return Several Levels Up (get_app)`
+        keywords = `stack level draft id wizard jump several s_draft get_app get_app_prev nav_app_leave nav_app_call check_on_nav_back`
+        intro = ``
+        path = `src` app = `cl_smp_app_554` )
+      ( group = `Move through the app` header = `Navigation`
+        sub = `Tag a Call (get_nav_tag, check_on_nav_back)`
+        keywords = `tag purpose return result caller editor get_nav_tag check_on_nav_back check_nav_pending get_app_prev nav_app_call`
+        intro = ``
+        path = `src` app = `cl_smp_app_551` )
       ( group = `Move through the app` header = `Navigation` sub = `Uncaught Error and Error Popup` keywords = `exception dump error handling debugtool restart retry` intro = `` path = `src` app = `cl_smp_app_464` )
       ( group = `Move through the app` header = `Nested View` sub = `Basic Example (nest_view_display)` keywords = `nest_view_display rerender model refresh sub view` intro = `` path = `src` app = `cl_smp_app_065` )
       ( group = `Move through the app` header = `Nested View`
@@ -960,8 +991,10 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       ( group = `Move through the app` header = `Nested View` sub = `Three Columns with FlexibleColumnLayout` keywords = `fcl three column detail detail deep navigation nest_view_display nest2_view_display` intro = `` path = `src` app = `cl_smp_app_098` )
       ( group = `Move through the app` header = `Scroll` sub = `Scroll a Control into View (A)` keywords = `scroll_into_view control id validation jump` intro = `` path = `src` app = `cl_smp_app_363` )
       ( group = `Move through the app` header = `Scroll` sub = `Scroll to a Pixel Position (A)` keywords = `position pixel scroll_to restore refresh toolbar` intro = `` path = `src` app = `cl_smp_app_362` )
+      ( group = `Move through the app` header = `Timer` sub = `Declared Timer (timer_set, timer_stop)` keywords = `polling interval auto refresh repeating tick timer_set timer_stop no_busy nav_app_call` intro = `` path = `src` app = `cl_smp_app_549` )
       ( group = `Move through the app` header = `Timer` sub = `Progress Indicator during a Backend Call (A)` keywords = `progressindicator busy wait long running backend start_timer _bind_path` intro = `` path = `src` app = `cl_smp_app_064` )
-      ( group = `Move through the app` header = `Timer` sub = `Refresh the View Every n Seconds (A)` keywords = `interval polling auto refresh follow_up_action seconds start_timer` intro = `` path = `src` app = `cl_smp_app_028` ) ).
+      ( group = `Move through the app` header = `Timer` sub = `Refresh the View Every n Seconds (A)` keywords = `interval polling auto refresh follow_up_action seconds start_timer` intro = `` path = `src` app = `cl_smp_app_028` )
+      ( group = `Move through the app` header = `Timer` sub = `Repeating Timer and stop_timer (A)` keywords = `stopwatch repeat interval poll cancel pause follow_up_action start_timer stop_timer` intro = `` path = `src` app = `cl_smp_app_550` ) ).
 
     result = VALUE #( BASE result
       ( group = `Reach outside the view` header = `Browser`
@@ -988,6 +1021,11 @@ CLASS z2ui5_cl_smp_app_000 IMPLEMENTATION.
       ( group = `Reach outside the view` header = `Browser` sub = `Set the Tab Title (A)` keywords = `document.title tab caption headline set_title` intro = `` path = `src` app = `cl_smp_app_125` )
       ( group = `Reach outside the view` header = `Control Behaviour` sub = `Aggregation Item by Index (A)` keywords = `carousel aggregation item index clone template setactivepage positional control_by_id` intro = `` path = `src` app = `cl_smp_app_514` )
       ( group = `Reach outside the view` header = `Control Behaviour` sub = `Expand a Panel by ID (setExpanded) (A)` keywords = `panel collapse expand setexpanded control_by_id whitelisted` intro = `` path = `src` app = `cl_smp_app_448` )
+      ( group = `Reach outside the view` header = `Control Behaviour`
+        sub = `HTML Page with sapevent Links (C)`
+        keywords = `html iframe document report page sapevent link form post cl_gui_html_viewer htmlframe custom control`
+        intro = ``
+        path = `src` app = `cl_smp_app_556` )
       ( group = `Reach outside the view` header = `Control Behaviour` sub = `Inline CSS on a Control (css) (A)` keywords = `css inline style background color opacity control_by_id dom node no property` intro = `` path = `src` app = `cl_smp_app_513` )
       ( group = `Reach outside the view` header = `Control Behaviour` sub = `MultiInput with Tokens (C)` keywords = `multiinput token tokens suggestion custom control` intro = `` path = `src` app = `cl_smp_app_078` )
       ( group = `Reach outside the view` header = `Control Behaviour` sub = `Open the PDF Viewer by ID (A)` keywords = `pdfviewer pdf document viewer popup control_by_id whitelisted` intro = `` path = `src` app = `cl_smp_app_449` )
