@@ -1896,7 +1896,7 @@
    "stage": "move",
    "title": "Hash",
    "description": "App State, Bookmark and Share (A)",
-   "summary": "The Fiori app-state pattern: the URL carries the state id, so a bookmark, a reload or a shared link restores the entered data.",
+   "summary": "The Fiori app-state pattern: the URL carries the state id, so a bookmark, a reload or a copied link restores the entered data - for the same user, as long as the draft lives.",
    "keywords": [
     "app",
     "state",
