@@ -30,7 +30,7 @@ CLASS z2ui5_cl_smp_app_556 DEFINITION PUBLIC.
         customer TYPE string,
         status   TYPE string,
       END OF ty_s_order.
-    DATA t_order  TYPE STANDARD TABLE OF ty_s_order WITH EMPTY KEY.
+    DATA t_order  TYPE STANDARD TABLE OF ty_s_order WITH DEFAULT KEY.
     DATA selected TYPE string.
     DATA filter   TYPE string.
     DATA client   TYPE REF TO z2ui5_if_client.
@@ -49,15 +49,15 @@ CLASS z2ui5_cl_smp_app_556 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       model_init( ).
       view_display( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( `SAPEVENT` ).
+    ELSEIF client->check_on_event( `SAPEVENT` ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -66,7 +66,11 @@ CLASS z2ui5_cl_smp_app_556 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp1 TYPE string_table.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -75,7 +79,7 @@ CLASS z2ui5_cl_smp_app_556 IMPLEMENTATION.
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form`
             )->a( n = `xmlns:z2ui5`  v = `z2ui5.cc` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Control Behaviour - HTML Page with sapevent Links`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -93,17 +97,19 @@ CLASS z2ui5_cl_smp_app_556 IMPLEMENTATION.
     " the document is BOUND, never written into the view as a literal: the
     " braces of its CSS would be read as binding syntax there. Changing the
     " bound attribute renders the frame anew
+    CLEAR temp1.
+    INSERT `${$parameters>/action}` INTO TABLE temp1.
+    INSERT `${$parameters>/getdata}` INTO TABLE temp1.
+    INSERT `${$parameters>/postdata}` INTO TABLE temp1.
     page->tag( n = `HTMLFrame` ns = `z2ui5`
         )->a( n = `content`  v = client->_bind( html )
         )->a( n = `height`   v = `18rem`
         )->a( n = `title`    v = `Orders report`
         )->a( n = `sapevent` v = client->_event(
             val   = `SAPEVENT`
-            t_arg = VALUE #( ( `${$parameters>/action}` )
-                             ( `${$parameters>/getdata}` )
-                             ( `${$parameters>/postdata}` ) ) ) ).
+            t_arg = temp1 ) ).
 
-    DATA(form) = page->ele( n = `SimpleForm` ns = `form`
+    form = page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    v = `Last sapevent`
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).
@@ -159,23 +165,50 @@ CLASS z2ui5_cl_smp_app_556 IMPLEMENTATION.
 
   METHOD html_build.
 
-    DATA(options) = ``.
-    DATA(rows) = ``.
+    DATA options TYPE string.
+    DATA rows TYPE string.
+    DATA temp1 TYPE string_table.
+    DATA temp3 LIKE temp1.
+    DATA temp7 LIKE LINE OF temp3.
+    DATA status LIKE REF TO temp7.
+      DATA temp4 TYPE string.
+      DATA chosen LIKE temp4.
+    DATA temp5 LIKE LINE OF t_order.
+    DATA order LIKE REF TO temp5.
+      DATA temp6 TYPE string.
+      DATA marked LIKE temp6.
+    options = ``.
+    rows = ``.
 
-    LOOP AT VALUE string_table( ( `all` ) ( `open` ) ( `shipped` ) ) REFERENCE INTO DATA(status).
+    CLEAR temp1.
+    INSERT `all` INTO TABLE temp1.
+    INSERT `open` INTO TABLE temp1.
+    INSERT `shipped` INTO TABLE temp1.
+    temp3 = temp1.
+    LOOP AT temp3 REFERENCE INTO status.
 
-      DATA(chosen) = COND string( WHEN status->* = filter THEN ` selected` ).
+      IF status->* = filter.
+        temp4 = ` selected`.
+      ELSE.
+        CLEAR temp4.
+      ENDIF.
+      chosen = temp4.
       options = |{ options }<option value="{ status->* }"{ chosen }>{ status->* }</option>|.
 
     ENDLOOP.
 
-    LOOP AT t_order REFERENCE INTO DATA(order).
+    LOOP AT t_order REFERENCE INTO order.
 
       IF filter <> `all` AND order->status <> filter.
         CONTINUE.
       ENDIF.
 
-      DATA(marked) = COND string( WHEN order->id = selected THEN ` class="selected"` ).
+      IF order->id = selected.
+        temp6 = ` class="selected"`.
+      ELSE.
+        CLEAR temp6.
+      ENDIF.
+      marked = temp6.
       rows = |{ rows }<tr{ marked }><td><a href="sapevent:SELECT?id={ order->id }">{ order->id }</a></td>| &&
              |<td>{ order->customer }</td><td>{ order->status }</td></tr>|.
 
@@ -204,11 +237,26 @@ CLASS z2ui5_cl_smp_app_556 IMPLEMENTATION.
 
   METHOD model_init.
 
-    t_order = VALUE #(
-        ( id = `1001` customer = `Very Best Screens`  status = `open` )
-        ( id = `1002` customer = `Titanium`           status = `shipped` )
-        ( id = `1003` customer = `Technocom`          status = `open` )
-        ( id = `1004` customer = `Red Point Stores`   status = `shipped` ) ).
+    DATA temp7 LIKE t_order.
+    DATA temp8 LIKE LINE OF temp7.
+    CLEAR temp7.
+    temp8-id = `1001`.
+    temp8-customer = `Very Best Screens`.
+    temp8-status = `open`.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-id = `1002`.
+    temp8-customer = `Titanium`.
+    temp8-status = `shipped`.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-id = `1003`.
+    temp8-customer = `Technocom`.
+    temp8-status = `open`.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-id = `1004`.
+    temp8-customer = `Red Point Stores`.
+    temp8-status = `shipped`.
+    INSERT temp8 INTO TABLE temp7.
+    t_order = temp7.
     filter = `all`.
 
     html_build( ).

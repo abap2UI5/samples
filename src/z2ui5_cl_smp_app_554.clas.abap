@@ -43,9 +43,10 @@ ENDCLASS.
 CLASS z2ui5_cl_smp_app_554 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 TYPE REF TO z2ui5_cl_smp_app_554.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       CASE level.
 
@@ -66,17 +67,18 @@ CLASS z2ui5_cl_smp_app_554 IMPLEMENTATION.
       note = |note of level { level }|.
       view_display( ).
 
-    ELSEIF client->check_on_nav_back( ).
+    ELSEIF client->check_on_nav_back( ) IS NOT INITIAL.
 
       " true for the direct return and for the jump over several levels
       " alike; get_app_prev( ) is the instance that just left
-      arrival = |back from level { CAST z2ui5_cl_smp_app_554( client->get_app_prev( ) )->level }|.
+      temp1 ?= client->get_app_prev( ).
+      arrival = |back from level { temp1->level }|.
       view_display( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -84,19 +86,25 @@ CLASS z2ui5_cl_smp_app_554 IMPLEMENTATION.
 
 
   METHOD view_display.
+      DATA temp2 TYPE REF TO z2ui5_cl_smp_app_554.
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA bar TYPE REF TO z2ui5_cl_ui5_view_builder.
 
     " the four draft ids of THIS round-trip, copied for the display
-    s_draft = CORRESPONDING #( client->get( )-s_draft ).
+    MOVE-CORRESPONDING client->get( )-s_draft TO s_draft.
 
     IF id_first IS NOT INITIAL.
 
       " get_app( id ) is a read as well: the first level's instance as its
       " draft holds it, without navigating anywhere
-      first_note = CAST z2ui5_cl_smp_app_554( client->get_app( id_first ) )->note.
+      temp2 ?= client->get_app( id_first ).
+      first_note = temp2->note.
 
     ENDIF.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -104,7 +112,7 @@ CLASS z2ui5_cl_smp_app_554 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Navigation - Return Several Levels Up (get_app)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -119,7 +127,7 @@ CLASS z2ui5_cl_smp_app_554 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(form) = page->ele( n = `SimpleForm` ns = `form`
+    form = page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    t = |Level { level }|
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).
@@ -169,7 +177,7 @@ CLASS z2ui5_cl_smp_app_554 IMPLEMENTATION.
         )->a( n = `enabled` b = abap_false
         )->a( n = `value`   v = client->_bind( s_draft-id_prev_app_stack ) ).
 
-    DATA(bar) = page->ele( `footer`
+    bar = page->ele( `footer`
         )->ele( `OverflowToolbar` ).
 
     bar->tag( `ToolbarSpacer` ).
@@ -194,12 +202,13 @@ CLASS z2ui5_cl_smp_app_554 IMPLEMENTATION.
 
 
   METHOD on_event.
+        DATA next TYPE REF TO z2ui5_cl_smp_app_554.
 
     CASE client->get_event( ).
 
       WHEN `DEEPER`.
 
-        DATA(next) = NEW z2ui5_cl_smp_app_554( ).
+        CREATE OBJECT next TYPE z2ui5_cl_smp_app_554.
         next->level    = level + 1.
         next->id_first = id_first.
         next->arrival  = |called by level { level }|.

@@ -27,15 +27,15 @@ CLASS z2ui5_cl_smp_app_553 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       text = `Order new labels`.
       view_display( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( `SAVE_KEEP` ).
+    ELSEIF client->check_on_event( `SAVE_KEEP` ) IS NOT INITIAL.
 
       " the toast is queued by THIS app and shown over the caller: it waits
       " until the caller has rendered and comes ahead of the caller's own
@@ -43,7 +43,7 @@ CLASS z2ui5_cl_smp_app_553 IMPLEMENTATION.
       client->message_toast_display( `Note saved.` ).
       client->nav_app_leave( keep_messages = abap_true ).
 
-    ELSEIF client->check_on_event( `SAVE_DROP` ).
+    ELSEIF client->check_on_event( `SAVE_DROP` ) IS NOT INITIAL.
 
       " the default, shown for comparison: the note is saved all the same,
       " but nobody is told
@@ -59,7 +59,10 @@ CLASS z2ui5_cl_smp_app_553 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -67,7 +70,7 @@ CLASS z2ui5_cl_smp_app_553 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Navigation - Note Editor`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -81,7 +84,7 @@ CLASS z2ui5_cl_smp_app_553 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(form) = page->ele( n = `SimpleForm` ns = `form`
+    form = page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    v = `New note`
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).

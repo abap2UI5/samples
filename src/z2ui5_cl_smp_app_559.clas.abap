@@ -35,13 +35,13 @@ CLASS z2ui5_cl_smp_app_559 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_navigated( ).
+    IF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( `ASK` ).
+    ELSEIF client->check_on_event( `ASK` ) IS NOT INITIAL.
       popup_display( ).
 
-    ELSEIF client->check_on_event( `SEND` ).
+    ELSEIF client->check_on_event( `SEND` ) IS NOT INITIAL.
 
       " both arguments were read on the client, from the MAIN view, at the
       " moment the dialog button was pressed
@@ -56,7 +56,10 @@ CLASS z2ui5_cl_smp_app_559 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -64,7 +67,7 @@ CLASS z2ui5_cl_smp_app_559 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Event - Read a Control in Another View Slot (slotValue)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -79,7 +82,7 @@ CLASS z2ui5_cl_smp_app_559 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(form) = page->ele( n = `SimpleForm` ns = `form`
+    form = page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    v = `Main view`
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).
@@ -117,12 +120,15 @@ CLASS z2ui5_cl_smp_app_559 IMPLEMENTATION.
 
   METHOD popup_display.
 
-    DATA(popup) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA popup TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA dialog TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp1 TYPE string_table.
+    popup = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
             )->a( n = `xmlns:core` v = `sap.ui.core` ).
 
-    DATA(dialog) = popup->ele( `Dialog`
+    dialog = popup->ele( `Dialog`
         )->a( n = `title` v = `Send the note?`
         )->a( n = `type`  v = `Message` ).
 
@@ -132,14 +138,16 @@ CLASS z2ui5_cl_smp_app_559 IMPLEMENTATION.
     " the dialog's own byId( ) ends at the dialog. The slot key names the
     " view to search - MAIN, NEST, NEST2, POPUP or POPOVER - and the getter
     " takes no arguments
+    CLEAR temp1.
+    INSERT `$controller.slotValue('MAIN','noteInput','getValue')` INTO TABLE temp1.
+    INSERT `$controller.textPath($controller.slotById('MAIN','noteLabel'))` INTO TABLE temp1.
     dialog->ele( `buttons`
         )->tag( `Button`
             )->a( n = `text`  v = `Send`
             )->a( n = `type`  v = `Emphasized`
             )->a( n = `press` v = client->_event(
                 val   = `SEND`
-                t_arg = VALUE #( ( `$controller.slotValue('MAIN','noteInput','getValue')` )
-                                 ( `$controller.textPath($controller.slotById('MAIN','noteLabel'))` ) ) )
+                t_arg = temp1 )
         )->tag( `Button`
             )->a( n = `text`  v = `Cancel`
             )->a( n = `press` v = client->follow_up_action( client->cs_event-popup_close ) ).
