@@ -101,6 +101,10 @@ CLASS z2ui5_cl_smp_app_279 IMPLEMENTATION.
     CASE client->get_event( ).
       WHEN `BACK`.
 
+        " text typed but not submitted is unsaved too: the back button brings
+        " it along, and the flag last set by SUBMIT knows nothing of it yet
+        dirty = xsdbool( text_input IS NOT INITIAL ).
+
         IF dirty = abap_true.
           popup_confirm_display( ).
 
