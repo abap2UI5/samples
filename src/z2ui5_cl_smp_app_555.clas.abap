@@ -35,15 +35,15 @@ CLASS z2ui5_cl_smp_app_555 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_navigated( ).
+    IF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( `QUEUED` ).
+    ELSEIF client->check_on_event( `QUEUED` ) IS NOT INITIAL.
 
       queued_backend = client->get_event_arg( ).
       queued_count   = queued_count + 1.
 
-    ELSEIF client->check_on_event( `DEBOUNCED` ).
+    ELSEIF client->check_on_event( `DEBOUNCED` ) IS NOT INITIAL.
 
       debounced_backend = client->get_event_arg( ).
       debounced_count   = debounced_count + 1.
@@ -59,7 +59,12 @@ CLASS z2ui5_cl_smp_app_555 IMPLEMENTATION.
     " sample EXISTS to count those round-trips, with and without a debounce.
     " abap2ui5lint-disable live-event-roundtrip
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA grid TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp1 TYPE z2ui5_if_client=>ty_s_event_control.
+    DATA temp2 TYPE z2ui5_if_client=>ty_s_event_control.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock`  v = `true`
             )->a( n = `height`        v = `100%`
@@ -67,7 +72,7 @@ CLASS z2ui5_cl_smp_app_555 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`     v = `sap.ui.core.mvc`
             )->a( n = `xmlns:layout`  v = `sap.ui.layout` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Event - Debounce a Per-Keystroke Wire (debounce_ms)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -86,12 +91,15 @@ CLASS z2ui5_cl_smp_app_555 IMPLEMENTATION.
     " The Inputs are deliberately NOT bound: the keystroke travels as the
     " event argument ${$parameters>/value} and nowhere else, so what the
     " backend Text shows is exactly what the wire delivered.
-    DATA(grid) = page->ele( n = `Grid` ns = `layout`
+    grid = page->ele( n = `Grid` ns = `layout`
         )->a( n = `defaultSpan` v = `XL6 L6 M6 S12`
         )->ele( n = `content` ns = `layout` ).
 
     " left: no debounce - check_queue_last keeps the last keystroke of a
     " round-trip in flight, and every pause-free keystroke still costs one
+    CLEAR temp1.
+    temp1-check_queue_last = abap_true.
+    temp1-check_no_busy = abap_true.
     grid->ele( `VBox`
         )->a( n = `class` v = `sapUiSmallMargin`
         )->tag( `Title`
@@ -102,8 +110,7 @@ CLASS z2ui5_cl_smp_app_555 IMPLEMENTATION.
             )->a( n = `liveChange`  v = client->_event(
                 val    = `QUEUED`
                 arg    = `${$parameters>/value}`
-                s_ctrl = VALUE #( check_queue_last = abap_true
-                                  check_no_busy    = abap_true ) )
+                s_ctrl = temp1 )
         )->tag( `Label`
             )->a( n = `text` v = `Value in the backend`
         )->tag( `Text`
@@ -115,6 +122,9 @@ CLASS z2ui5_cl_smp_app_555 IMPLEMENTATION.
 
     " right: the same wire with debounce_ms - the event waits until the
     " wire has been quiet for 500 ms, then the last firing is sent once
+    CLEAR temp2.
+    temp2-debounce_ms = 500.
+    temp2-check_no_busy = abap_true.
     grid->ele( `VBox`
         )->a( n = `class` v = `sapUiSmallMargin`
         )->tag( `Title`
@@ -125,8 +135,7 @@ CLASS z2ui5_cl_smp_app_555 IMPLEMENTATION.
             )->a( n = `liveChange`  v = client->_event(
                 val    = `DEBOUNCED`
                 arg    = `${$parameters>/value}`
-                s_ctrl = VALUE #( debounce_ms   = 500
-                                  check_no_busy = abap_true ) )
+                s_ctrl = temp2 )
         )->tag( `Label`
             )->a( n = `text` v = `Value in the backend`
         )->tag( `Text`

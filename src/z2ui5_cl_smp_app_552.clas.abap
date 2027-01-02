@@ -15,7 +15,7 @@ CLASS z2ui5_cl_smp_app_552 DEFINITION PUBLIC.
       BEGIN OF ty_s_note,
         text TYPE string,
       END OF ty_s_note.
-    DATA t_note TYPE STANDARD TABLE OF ty_s_note WITH EMPTY KEY.
+    DATA t_note TYPE STANDARD TABLE OF ty_s_note WITH DEFAULT KEY.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -30,35 +30,44 @@ ENDCLASS.
 CLASS z2ui5_cl_smp_app_552 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 LIKE t_note.
+      DATA temp2 LIKE LINE OF temp1.
+      DATA temp3 TYPE REF TO z2ui5_cl_smp_app_553.
+      DATA temp4 TYPE REF TO z2ui5_cl_smp_app_553.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
-      t_note = VALUE #( ( text = `Call the supplier` ) ).
+      CLEAR temp1.
+      temp2-text = `Call the supplier`.
+      INSERT temp2 INTO TABLE temp1.
+      t_note = temp1.
       view_display( ).
 
-    ELSEIF client->check_on_nav_back( ).
+    ELSEIF client->check_on_nav_back( ) IS NOT INITIAL.
 
       on_nav_back( ).
       view_display( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( `NEW_KEEP` ).
+    ELSEIF client->check_on_event( `NEW_KEEP` ) IS NOT INITIAL.
 
       " queued here, shown over the EDITOR: keep_messages carries what this
       " round-trip queued to the app that takes the screen
       client->message_toast_display( `New note - this toast was queued by the list` ).
-      client->nav_app_call( app = NEW z2ui5_cl_smp_app_553( ) keep_messages = abap_true ).
+      CREATE OBJECT temp3 TYPE z2ui5_cl_smp_app_553.
+      client->nav_app_call( app = temp3 keep_messages = abap_true ).
 
-    ELSEIF client->check_on_event( `NEW_DROP` ).
+    ELSEIF client->check_on_event( `NEW_DROP` ) IS NOT INITIAL.
 
       " the default, shown for comparison: the toast belongs to the screen
       " this app gives away, and goes with it
       " abap2ui5lint-disable-next-line message-before-navigation -- the lost toast is what this button demonstrates
       client->message_toast_display( `New note - nobody will read this toast` ).
-      client->nav_app_call( NEW z2ui5_cl_smp_app_553( ) ).
+      CREATE OBJECT temp4 TYPE z2ui5_cl_smp_app_553.
+      client->nav_app_call( temp4 ).
 
     ENDIF.
 
@@ -67,14 +76,16 @@ CLASS z2ui5_cl_smp_app_552 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Navigation - Messages Across a Navigation (keep_messages)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -116,10 +127,16 @@ CLASS z2ui5_cl_smp_app_552 IMPLEMENTATION.
 
     " the editor has left: it is the previous app on this round-trip, and
     " its public attributes are the result
-    DATA(editor) = CAST z2ui5_cl_smp_app_553( client->get_app_prev( ) ).
+    DATA temp5 TYPE REF TO z2ui5_cl_smp_app_553.
+    DATA editor LIKE temp5.
+      DATA temp6 TYPE z2ui5_cl_smp_app_552=>ty_s_note.
+    temp5 ?= client->get_app_prev( ).
+    editor = temp5.
 
     IF editor->saved = abap_true.
-      INSERT VALUE #( text = editor->text ) INTO TABLE t_note.
+      CLEAR temp6.
+      temp6-text = editor->text.
+      INSERT temp6 INTO TABLE t_note.
     ENDIF.
 
   ENDMETHOD.

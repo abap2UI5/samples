@@ -25,10 +25,10 @@ CLASS z2ui5_cl_smp_app_170 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_navigated( ).
+    IF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -37,13 +37,15 @@ CLASS z2ui5_cl_smp_app_170 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc` ).
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Popup - Navigate between Dialogs (NavContainer)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -92,24 +94,36 @@ CLASS z2ui5_cl_smp_app_170 IMPLEMENTATION.
     " the NavContainer opens on the page of the selected tab: the key is kept
     " in MV_SELECTED_KEY, so a dialog opened again comes up on that tab - and
     " a press on the tab that is selected already fires no select event
-    DATA(initial_page) = COND string( WHEN mv_selected_key = `page2` OR mv_selected_key = `page3`
-                                      THEN mv_selected_key
-                                      ELSE `page1` ).
+    DATA temp1 TYPE string.
+    DATA initial_page LIKE temp1.
+    DATA popup TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA dialog TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp2 TYPE string_table.
+    IF mv_selected_key = `page2` OR mv_selected_key = `page3`.
+      temp1 = mv_selected_key.
+    ELSE.
+      temp1 = `page1`.
+    ENDIF.
+    initial_page = temp1.
 
-    DATA(popup) = z2ui5_cl_ui5_view_builder=>factory(
+    popup = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
             )->a( n = `xmlns:core` v = `sap.ui.core` ).
 
-    DATA(dialog) = popup->ele( `Dialog`
+    dialog = popup->ele( `Dialog`
         )->a( n = `stretch`    b = abap_true
         )->a( n = `afterClose` v = client->_event( `BTN_OK_1ND` )
         )->ele( `content` ).
 
+    CLEAR temp2.
+    INSERT `NavCon` INTO TABLE temp2.
+    INSERT `to` INTO TABLE temp2.
+    INSERT `${$parameters>/selectedKey}` INTO TABLE temp2.
     dialog->ele( `IconTabBar`
         )->a( n = `select`      v = client->follow_up_action( val   = client->cs_event-control_by_id
                                                               view  = client->cs_view-popup
-                                                              t_arg = VALUE #( ( `NavCon` ) ( `to` ) ( `${$parameters>/selectedKey}` ) ) )
+                                                              t_arg = temp2 )
         )->a( n = `expandable`  b = abap_false
         )->a( n = `expanded`    b = abap_true
         )->a( n = `headerMode`  v = `Inline`
@@ -166,12 +180,14 @@ CLASS z2ui5_cl_smp_app_170 IMPLEMENTATION.
 
   METHOD simple_popup2.
 
-    DATA(popup) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA popup TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA dialog TYPE REF TO z2ui5_cl_ui5_view_builder.
+    popup = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
             )->a( n = `xmlns:core` v = `sap.ui.core` ).
 
-    DATA(dialog) = popup->ele( `Dialog`
+    dialog = popup->ele( `Dialog`
         )->a( n = `afterClose` v = client->_event( `BTN_OK_2ND` )
         )->ele( `content` ).
 

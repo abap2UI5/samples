@@ -14,7 +14,7 @@ CLASS z2ui5_cl_smp_app_548 DEFINITION PUBLIC.
         bin      TYPE string,
         quantity TYPE string,
       END OF ty_s_item.
-    DATA t_items TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
+    DATA t_items TYPE STANDARD TABLE OF ty_s_item WITH DEFAULT KEY.
 
     DATA density  TYPE string.
     DATA material TYPE string.
@@ -34,22 +34,28 @@ CLASS z2ui5_cl_smp_app_548 IMPLEMENTATION.
 
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 TYPE string_table.
+      DATA temp3 TYPE string_table.
 
     me->client = client.
 
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       model_init( ).
       view_display( ).
-      client->follow_up_action( val = client->cs_event-set_content_density t_arg = VALUE #( ( density ) ) ).
+      CLEAR temp1.
+      INSERT density INTO TABLE temp1.
+      client->follow_up_action( val = client->cs_event-set_content_density t_arg = temp1 ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( `DENSITY` ).
-      client->follow_up_action( val = client->cs_event-set_content_density t_arg = VALUE #( ( density ) ) ).
+    ELSEIF client->check_on_event( `DENSITY` ) IS NOT INITIAL.
+      CLEAR temp3.
+      INSERT density INTO TABLE temp3.
+      client->follow_up_action( val = client->cs_event-set_content_density t_arg = temp3 ).
 
-    ELSEIF client->check_on_event( `BOOK` ).
+    ELSEIF client->check_on_event( `BOOK` ) IS NOT INITIAL.
       client->message_toast_display( |{ quantity } x { material } booked| ).
     ENDIF.
 
@@ -58,14 +64,16 @@ CLASS z2ui5_cl_smp_app_548 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
             )->a( n = `xmlns`        v = `sap.m`
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Device - Content Density, Cozy for Touch and Scanners`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -151,13 +159,26 @@ CLASS z2ui5_cl_smp_app_548 IMPLEMENTATION.
 
 
   METHOD model_init.
+    DATA temp5 LIKE t_items.
+    DATA temp6 LIKE LINE OF temp5.
 
     density  = `compact`.
     material = `MAT-1000`.
     quantity = `5`.
-    t_items  = VALUE #( ( material = `MAT-1000` bin = `A-01-02` quantity = `5` )
-                        ( material = `MAT-2000` bin = `B-03-01` quantity = `12` )
-                        ( material = `MAT-3000` bin = `C-02-04` quantity = `1` ) ).
+    CLEAR temp5.
+    temp6-material = `MAT-1000`.
+    temp6-bin = `A-01-02`.
+    temp6-quantity = `5`.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-material = `MAT-2000`.
+    temp6-bin = `B-03-01`.
+    temp6-quantity = `12`.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-material = `MAT-3000`.
+    temp6-bin = `C-02-04`.
+    temp6-quantity = `1`.
+    INSERT temp6 INTO TABLE temp5.
+    t_items  = temp5.
 
   ENDMETHOD.
 ENDCLASS.

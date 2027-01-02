@@ -32,7 +32,7 @@ CLASS z2ui5_cl_smp_app_549 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       " declared ONCE: from here on the framework raises TICK every two
       " seconds for as long as this app has the screen. no_busy keeps the
@@ -41,13 +41,13 @@ CLASS z2ui5_cl_smp_app_549 IMPLEMENTATION.
       client->timer_set( event = `TICK` delay_ms = 2000 no_busy = abap_true ).
       view_display( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
 
       " back from the called app: the view is displayed again and that is
       " all - the framework has already armed the declared timer again
       view_display( ).
 
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -56,7 +56,10 @@ CLASS z2ui5_cl_smp_app_549 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -64,7 +67,7 @@ CLASS z2ui5_cl_smp_app_549 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Timer - Declared Timer (timer_set, timer_stop)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -79,7 +82,7 @@ CLASS z2ui5_cl_smp_app_549 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(form) = page->ele( n = `SimpleForm` ns = `form`
+    form = page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    v = `Ticks raised by the declared timer`
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).
@@ -126,6 +129,7 @@ CLASS z2ui5_cl_smp_app_549 IMPLEMENTATION.
 
 
   METHOD on_event.
+        DATA temp1 TYPE REF TO z2ui5_cl_smp_app_489.
 
     CASE client->get_event( ).
 
@@ -156,7 +160,8 @@ CLASS z2ui5_cl_smp_app_549 IMPLEMENTATION.
       WHEN `CALL_APP`.
 
         " leaving stops the timer, coming back arms it - see main( )
-        client->nav_app_call( NEW z2ui5_cl_smp_app_489( ) ).
+        CREATE OBJECT temp1 TYPE z2ui5_cl_smp_app_489.
+        client->nav_app_call( temp1 ).
 
     ENDCASE.
 
