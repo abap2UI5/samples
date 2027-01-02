@@ -102,13 +102,19 @@ CLASS /z2ui5/cl_smp_app_279 IMPLEMENTATION.
 
 
   METHOD on_event.
-        DATA temp3 TYPE abap_bool.
         DATA temp1 TYPE xsdboolean.
+        DATA temp3 TYPE abap_bool.
+        DATA temp2 TYPE xsdboolean.
         DATA temp4 TYPE abap_bool.
         DATA temp5 TYPE string.
 
     CASE client->get_event( ).
       WHEN `BACK`.
+
+        " text typed but not submitted is unsaved too: the back button brings
+        " it along, and the flag last set by SUBMIT knows nothing of it yet
+        temp1 = boolc( text_input IS NOT INITIAL ).
+        dirty = temp1.
 
         IF dirty = abap_true.
           popup_confirm_display( ).
@@ -124,8 +130,8 @@ CLASS /z2ui5/cl_smp_app_279 IMPLEMENTATION.
         client->nav_app_leave( ).
 
       WHEN `SUBMIT`.
-        temp1 = boolc( text_input IS NOT INITIAL ).
-        dirty = temp1.
+        temp2 = boolc( text_input IS NOT INITIAL ).
+        dirty = temp2.
       WHEN `RESET`.
 
         CLEAR temp4.

@@ -41,8 +41,13 @@ CLASS /z2ui5/cl_smp_app_020 IMPLEMENTATION.
           )->ele( n = `FragmentDefinition` ns = `core`
               )->a( n = `xmlns`      v = `sap.m`
               )->a( n = `xmlns:core` v = `sap.ui.core` ).
+
+      " Escape closes a Dialog in the browser without asking the backend, and
+      " this app would stay the running one with nothing on the screen - so
+      " afterClose reports it as the cancel event, and the caller comes back
       dialog = popup->ele( `Dialog`
-          )->a( n = `title` v = `abap2UI5 - Popup to decide` ).
+          )->a( n = `title`      v = `abap2UI5 - Popup to decide`
+          )->a( n = `afterClose` v = client->_event( cancel_event ) ).
 
       dialog->tag( `MessageStrip`
           )->a( n = `text`     v = `A reusable decision popup opened as a sub-app: its text, button labels and events ` &&

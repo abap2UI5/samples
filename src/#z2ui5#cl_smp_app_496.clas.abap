@@ -90,9 +90,9 @@ CLASS /z2ui5/cl_smp_app_496 IMPLEMENTATION.
         )->a( n = `text`     v = `Press Ctrl+F12 - here and in every other abap2UI5 app - and the developer tools ` &&
                    `open over the app. They show what travels between this class and the browser: the ` &&
                    `XML view your ABAP built, the model behind it, and the JSON of the last request and ` &&
-                   `response. Change the text below, press Send, and look at Previous Request: the value ` &&
-                   `you typed is in it. Then look at View Model - it is there too, because a public ` &&
-                   `attribute is the model.`
+                   `response. Change the text below, press Send, and look at Roundtrips, Request: the value ` &&
+                   `you typed is in it. Then look at View & Data, Model - it is there too, because a ` &&
+                   `public attribute is the model.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
@@ -139,28 +139,28 @@ CLASS /z2ui5/cl_smp_app_496 IMPLEMENTATION.
     DATA temp1 LIKE t_tab.
     DATA temp2 LIKE LINE OF temp1.
     CLEAR temp1.
-    temp2-name = `Error`.
-    temp2-descr = `The last uncaught exception with its call stack - the same one the error popup shows.`.
+    temp2-name = `Problems - Error`.
+    temp2-descr = `The last uncaught exception with its call stack - the same one the error popup shows. Offered once there is one.`.
     INSERT temp2 INTO TABLE temp1.
-    temp2-name = `Log`.
+    temp2-name = `Problems - Log`.
     temp2-descr = `What the frontend did since the app started: roundtrips, frontend actions, events.`.
     INSERT temp2 INTO TABLE temp1.
-    temp2-name = `Previous Request`.
+    temp2-name = `Roundtrips - Request`.
     temp2-descr = `The JSON this browser sent last - your event, the changed model, the app state.`.
     INSERT temp2 INTO TABLE temp1.
-    temp2-name = `Response`.
+    temp2-name = `Roundtrips - Response`.
     temp2-descr = `The JSON the backend sent back - the new view, the new model, the follow-up actions.`.
     INSERT temp2 INTO TABLE temp1.
-    temp2-name = `Source Code`.
+    temp2-name = `System - ABAP Source`.
     temp2-descr = `The ABAP class behind the running app, with an ADT jump link in the dialog footer.`.
     INSERT temp2 INTO TABLE temp1.
-    temp2-name = `View`.
+    temp2-name = `View & Data - XML`.
     temp2-descr = `The XML view your ABAP built - what /z2ui5/cl_ui5_view_builder stringified into the response.`.
     INSERT temp2 INTO TABLE temp1.
-    temp2-name = `View Model`.
+    temp2-name = `View & Data - Model`.
     temp2-descr = `The model behind that view: every bound attribute of this class with its live value.`.
     INSERT temp2 INTO TABLE temp1.
-    temp2-name = `Popup, Popover, Nest1, Nest2`.
+    temp2-name = `View & Data - Popup, Popover, Nested 1, Nested 2`.
     temp2-descr = `The same two tabs - view and model - for each of the other view slots of the app.`.
     INSERT temp2 INTO TABLE temp1.
     t_tab = temp1.

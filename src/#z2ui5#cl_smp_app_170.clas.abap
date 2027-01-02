@@ -91,9 +91,21 @@ CLASS /z2ui5/cl_smp_app_170 IMPLEMENTATION.
 
   METHOD simple_popup1.
 
+    " the NavContainer opens on the page of the selected tab: the key is kept
+    " in MV_SELECTED_KEY, so a dialog opened again comes up on that tab - and
+    " a press on the tab that is selected already fires no select event
+    DATA temp1 TYPE string.
+    DATA initial_page LIKE temp1.
     DATA popup TYPE REF TO /z2ui5/cl_ui5_view_builder.
     DATA dialog TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp1 TYPE string_table.
+    DATA temp2 TYPE string_table.
+    IF mv_selected_key = `page2` OR mv_selected_key = `page3`.
+      temp1 = mv_selected_key.
+    ELSE.
+      temp1 = `page1`.
+    ENDIF.
+    initial_page = temp1.
+
     popup = /z2ui5/cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
@@ -104,14 +116,14 @@ CLASS /z2ui5/cl_smp_app_170 IMPLEMENTATION.
         )->a( n = `afterClose` v = client->_event( `BTN_OK_1ND` )
         )->ele( `content` ).
 
-    CLEAR temp1.
-    INSERT `NavCon` INTO TABLE temp1.
-    INSERT `to` INTO TABLE temp1.
-    INSERT `${$parameters>/selectedKey}` INTO TABLE temp1.
+    CLEAR temp2.
+    INSERT `NavCon` INTO TABLE temp2.
+    INSERT `to` INTO TABLE temp2.
+    INSERT `${$parameters>/selectedKey}` INTO TABLE temp2.
     dialog->ele( `IconTabBar`
         )->a( n = `select`      v = client->follow_up_action( val   = client->cs_event-control_by_id
                                                               view  = client->cs_view-popup
-                                                              t_arg = temp1 )
+                                                              t_arg = temp2 )
         )->a( n = `expandable`  b = abap_false
         )->a( n = `expanded`    b = abap_true
         )->a( n = `headerMode`  v = `Inline`
@@ -134,7 +146,7 @@ CLASS /z2ui5/cl_smp_app_170 IMPLEMENTATION.
             )->ele( `VBox`
                 )->a( n = `height` v = `100%`
                 )->ele( `NavContainer`
-                    )->a( n = `initialPage`           v = `page1`
+                    )->a( n = `initialPage`           t = initial_page
                     )->a( n = `id`                    v = `NavCon`
                     )->a( n = `height`                v = `400px`
                     )->a( n = `defaultTransitionName` v = `flip`
