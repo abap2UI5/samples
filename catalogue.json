@@ -818,7 +818,7 @@
    "stage": "beyond",
    "title": "Control Behaviour",
    "description": "Expand a Panel by ID (setExpanded) (A)",
-   "summary": "Expands a Panel by calling setExpanded on it by ID - a whitelisted control call, no roundtrip and no model behind it.",
+   "summary": "Expands a Panel by calling setExpanded on it by ID - a whitelisted control call queued by the event handler, with no view rebuild and no model behind it.",
    "keywords": [
     "panel",
     "collapse",
@@ -2738,7 +2738,7 @@
    "stage": "talk",
    "title": "Popover",
    "description": "Toggle by ID (toggleBy) (A)",
-   "summary": "Opens and closes a Popover by ID (toggleBy), so the anchor decides and no roundtrip is needed.",
+   "summary": "Opens and closes a Popover by ID (toggleBy), anchored to the pressed button - a whitelisted control call queued by the event handler, no view rebuild.",
    "keywords": [
     "toggleby",
     "open",
