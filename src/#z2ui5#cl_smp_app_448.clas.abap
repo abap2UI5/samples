@@ -1,5 +1,5 @@
 " @keywords panel collapse expand setexpanded control_by_id whitelisted
-" @summary Expands a Panel by calling setExpanded on it by ID - a whitelisted control call, no roundtrip and no model behind it.
+" @summary Expands a Panel by calling setExpanded on it by ID - a whitelisted control call queued by the event handler, with no view rebuild and no model behind it.
 " @docs https://abap2ui5.github.io/docs/cookbook/event_navigation/frontend
 CLASS /z2ui5/cl_smp_app_448 DEFINITION PUBLIC.
 

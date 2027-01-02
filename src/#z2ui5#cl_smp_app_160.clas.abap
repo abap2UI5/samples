@@ -117,8 +117,8 @@ CLASS /z2ui5/cl_smp_app_160 IMPLEMENTATION.
 
     columns->ele( n = `Column` ns = `table`
         )->a( n = `width`          v = `4rem`
-        )->a( n = `sortProperty`   v = `per_cent_total`
-        )->a( n = `filterProperty` v = `per_cent_total`
+        )->a( n = `sortProperty`   v = `PER_CENT_TOTAL`
+        )->a( n = `filterProperty` v = `PER_CENT_TOTAL`
         )->tag( `Text`
             )->a( n = `text` v = `Column 6`
         )->ele( n = `template` ns = `table`

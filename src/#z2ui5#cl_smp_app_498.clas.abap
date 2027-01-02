@@ -1,5 +1,5 @@
 " @keywords app state url bookmark share clipboard copy link restore deep link reload app_state_set_active app_state_get_href sap-iapp-state sap-xapp-state switch off event form clipboard_copy
-" @summary The Fiori app-state pattern: the URL carries the state id, so a bookmark, a reload or a shared link restores the entered data.
+" @summary The Fiori app-state pattern: the URL carries the state id, so a bookmark, a reload or a copied link restores the entered data - for the same user, as long as the draft lives.
 " @docs https://abap2ui5.github.io/docs/cookbook/event_navigation/navigation/app_state
 "! The abap2UI5 spelling of the Fiori app state (sap-iapp-state /
 "! sap-xapp-state): the app state IS the draft the framework persists anyway,
@@ -14,7 +14,8 @@
 "!    so the app shows it, copies it with the plain clipboard_copy action,
 "!    and could just as well mail it or render it as a QR code
 "!
-"! The state lives until the draft expires; an expired link starts the app
+"! The state belongs to the user who entered it and lives until the draft
+"! expires; opened by another user, or expired, the link starts the app
 "! fresh and says so. The switch at the bottom turns the URL tracking off
 "! and on again through the EVENT form, follow_up_action with
 "! cs_event-app_state_set_active: an empty argument list switches it on, a
@@ -83,7 +84,7 @@ CLASS /z2ui5/cl_smp_app_498 IMPLEMENTATION.
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `app_state_set_active( ) keeps the id of the CURRENT app state in the URL ` &&
                    `(the route #/app/<CLASS>/<id>). Type something, press post - and then reload the page, ` &&
-                   `bookmark it, or share it: the state comes back.`
+                   `bookmark it, or open the copied link in another tab: the state comes back.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
@@ -128,8 +129,8 @@ CLASS /z2ui5/cl_smp_app_498 IMPLEMENTATION.
 
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `Share copies a link to exactly this state into the clipboard - the Fiori ` &&
-                   `sap-xapp-state idea with the draft as the state container. The link lives until ` &&
-                   `the draft expires; after that it starts the app fresh.`
+                   `sap-xapp-state idea with the draft as the state container. The draft belongs to ` &&
+                   `you and expires after a while: opened by another user, or too late, the link starts the app fresh.`
         )->a( n = `type`     v = `Success`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
@@ -168,7 +169,7 @@ CLASS /z2ui5/cl_smp_app_498 IMPLEMENTATION.
         share_link = client->app_state_get_href( ).
         client->follow_up_action( val   = /z2ui5/if_client=>cs_event-clipboard_copy
                                   t_arg = VALUE #( ( share_link ) ) ).
-        client->message_toast_display( `link copied - open it anywhere` ).
+        client->message_toast_display( `link copied - it restores this state for you` ).
 
     ENDCASE.
 

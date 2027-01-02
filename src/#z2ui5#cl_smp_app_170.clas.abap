@@ -89,6 +89,13 @@ CLASS /z2ui5/cl_smp_app_170 IMPLEMENTATION.
 
   METHOD simple_popup1.
 
+    " the NavContainer opens on the page of the selected tab: the key is kept
+    " in MV_SELECTED_KEY, so a dialog opened again comes up on that tab - and
+    " a press on the tab that is selected already fires no select event
+    DATA(initial_page) = COND string( WHEN mv_selected_key = `page2` OR mv_selected_key = `page3`
+                                      THEN mv_selected_key
+                                      ELSE `page1` ).
+
     DATA(popup) = /z2ui5/cl_ui5_view_builder=>factory(
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
@@ -125,7 +132,7 @@ CLASS /z2ui5/cl_smp_app_170 IMPLEMENTATION.
             )->ele( `VBox`
                 )->a( n = `height` v = `100%`
                 )->ele( `NavContainer`
-                    )->a( n = `initialPage`           v = `page1`
+                    )->a( n = `initialPage`           t = initial_page
                     )->a( n = `id`                    v = `NavCon`
                     )->a( n = `height`                v = `400px`
                     )->a( n = `defaultTransitionName` v = `flip`
