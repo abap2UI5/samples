@@ -176,8 +176,12 @@ CLASS /z2ui5/cl_smp_app_012 IMPLEMENTATION.
         )->ele( n = `FragmentDefinition` ns = `core`
             )->a( n = `xmlns`      v = `sap.m`
             )->a( n = `xmlns:core` v = `sap.ui.core` ).
+    " Escape closes a Dialog in the browser without asking the backend - with
+    " the view behind it destroyed, nothing would be left on the screen. So
+    " afterClose reports it, as the same decision the Cancel button makes
     popup->ele( `Dialog`
-        )->a( n = `title` v = `Popup - Decide`
+        )->a( n = `title`      v = `Popup - Decide`
+        )->a( n = `afterClose` v = client->_event( `POPUP_DECIDE_CANCEL` )
         )->ele( `VBox`
             )->tag( `Text`
                 )->a( n = `text` v = `this is a popup to decide, you have to make a decision now...`

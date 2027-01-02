@@ -1,5 +1,5 @@
 " @keywords toggleby open close control_by_id whitelisted
-" @summary Opens and closes a Popover by ID (toggleBy), so the anchor decides and no roundtrip is needed.
+" @summary Opens and closes a Popover by ID (toggleBy), anchored to the pressed button - a whitelisted control call queued by the event handler, no view rebuild.
 " @docs https://abap2ui5.github.io/docs/cookbook/popup_popover/popover https://abap2ui5.github.io/docs/cookbook/event_navigation/frontend
 CLASS /z2ui5/cl_smp_app_465 DEFINITION PUBLIC.
 

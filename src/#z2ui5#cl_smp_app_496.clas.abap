@@ -88,9 +88,9 @@ CLASS /z2ui5/cl_smp_app_496 IMPLEMENTATION.
         )->a( n = `text`     v = `Press Ctrl+F12 - here and in every other abap2UI5 app - and the developer tools ` &&
                    `open over the app. They show what travels between this class and the browser: the ` &&
                    `XML view your ABAP built, the model behind it, and the JSON of the last request and ` &&
-                   `response. Change the text below, press Send, and look at Previous Request: the value ` &&
-                   `you typed is in it. Then look at View Model - it is there too, because a public ` &&
-                   `attribute is the model.`
+                   `response. Change the text below, press Send, and look at Roundtrips, Request: the value ` &&
+                   `you typed is in it. Then look at View & Data, Model - it is there too, because a ` &&
+                   `public attribute is the model.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
@@ -135,21 +135,21 @@ CLASS /z2ui5/cl_smp_app_496 IMPLEMENTATION.
   METHOD tabs_init.
 
     t_tab = VALUE #(
-      ( name  = `Error`
-        descr = `The last uncaught exception with its call stack - the same one the error popup shows.` )
-      ( name  = `Log`
+      ( name  = `Problems - Error`
+        descr = `The last uncaught exception with its call stack - the same one the error popup shows. Offered once there is one.` )
+      ( name  = `Problems - Log`
         descr = `What the frontend did since the app started: roundtrips, frontend actions, events.` )
-      ( name  = `Previous Request`
+      ( name  = `Roundtrips - Request`
         descr = `The JSON this browser sent last - your event, the changed model, the app state.` )
-      ( name  = `Response`
+      ( name  = `Roundtrips - Response`
         descr = `The JSON the backend sent back - the new view, the new model, the follow-up actions.` )
-      ( name  = `Source Code`
+      ( name  = `System - ABAP Source`
         descr = `The ABAP class behind the running app, with an ADT jump link in the dialog footer.` )
-      ( name  = `View`
+      ( name  = `View & Data - XML`
         descr = `The XML view your ABAP built - what /z2ui5/cl_ui5_view_builder stringified into the response.` )
-      ( name  = `View Model`
+      ( name  = `View & Data - Model`
         descr = `The model behind that view: every bound attribute of this class with its live value.` )
-      ( name  = `Popup, Popover, Nest1, Nest2`
+      ( name  = `View & Data - Popup, Popover, Nested 1, Nested 2`
         descr = `The same two tabs - view and model - for each of the other view slots of the app.` ) ).
 
   ENDMETHOD.
