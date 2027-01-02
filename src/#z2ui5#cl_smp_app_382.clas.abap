@@ -1,5 +1,5 @@
-" @keywords confirm warning error success information dialog action onclose message_box_display
-" @summary Every MessageBox type - confirm, warning, error, success, information - and what a custom action button changes about the answer.
+" @keywords confirm warning error success information dialog action icon onclose message_box_display
+" @summary Every MessageBox type - confirm, warning, error, success, information - and what a custom action button changes about the answer, with an icon of its own.
 " @docs https://abap2ui5.github.io/docs/cookbook/translation_messages/message
 CLASS /z2ui5/cl_smp_app_382 DEFINITION PUBLIC.
 
@@ -56,7 +56,8 @@ CLASS /z2ui5/cl_smp_app_382 IMPLEMENTATION.
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `Open a MessageBox of each type, or a custom one with your own actions, and close it: ` &&
                    `onclose raises a backend event that carries the pressed button, and the toast shows it - ` &&
-                   `OK or CANCEL for confirm, CLOSE for error, Approve or Reject for the custom box.`
+                   `OK or CANCEL for confirm, CLOSE for error, Approve or Reject for the custom box, which also ` &&
+                   `replaces the icon of its type with a question mark.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
@@ -128,14 +129,19 @@ CLASS /z2ui5/cl_smp_app_382 IMPLEMENTATION.
       WHEN `BOX_CLOSED`.
         client->message_toast_display( |Answer: { client->get_event_arg( ) }| ).
       WHEN `CUSTOM`.
+        " the type decides the icon; icon overrides it - a
+        " sap.m.MessageBox.Icon name as here, or a sap-icon:// URI
+        " abap2ui5lint-disable message-box-removed-parameter -- icon is a parameter of message_box_display( ) in abap2UI5 1.153.0
         client->message_box_display(
             text             = message
             title            = title
             type             = `information`
+            icon             = `QUESTION`
             details          = details
             actions          = VALUE #( ( `Approve` ) ( `Reject` ) )
             emphasizedaction = `Approve`
             onclose          = `BOX_CLOSED` ).
+        " abap2ui5lint-enable message-box-removed-parameter
       WHEN OTHERS.
         client->message_box_display(
             text    = message
