@@ -28,27 +28,33 @@ ENDCLASS.
 CLASS z2ui5_cl_smp_app_550 IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+      DATA temp1 TYPE string_table.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       status = `not started`.
       view_display( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
 
-    ELSEIF client->check_on_event( `START` ).
+    ELSEIF client->check_on_event( `START` ) IS NOT INITIAL.
 
       " armed ONCE. t_arg: the backend event, the delay in milliseconds, `X`
       " to keep the busy overlay down for the ticks, `X` to REPEAT
       ticks  = 0.
       status = `running - one tick a second, armed once`.
+      CLEAR temp1.
+      INSERT `TICK` INTO TABLE temp1.
+      INSERT `1000` INTO TABLE temp1.
+      INSERT `X` INTO TABLE temp1.
+      INSERT `X` INTO TABLE temp1.
       client->follow_up_action(
           val   = z2ui5_if_client=>cs_event-start_timer
-          t_arg = VALUE #( ( `TICK` ) ( `1000` ) ( `X` ) ( `X` ) ) ).
+          t_arg = temp1 ).
 
-    ELSEIF client->check_on_event( `TICK` ).
+    ELSEIF client->check_on_event( `TICK` ) IS NOT INITIAL.
 
       " the tick is an ordinary event and arms nothing - the browser repeats
       " it. Ten ticks are enough: the handler ends the timer itself
@@ -68,7 +74,10 @@ CLASS z2ui5_cl_smp_app_550 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -76,7 +85,7 @@ CLASS z2ui5_cl_smp_app_550 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Timer - Repeating Timer and stop_timer`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -92,7 +101,7 @@ CLASS z2ui5_cl_smp_app_550 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(form) = page->ele( n = `SimpleForm` ns = `form`
+    form = page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    v = `Repeating timer`
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).

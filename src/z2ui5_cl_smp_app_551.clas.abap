@@ -39,12 +39,12 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
 
       model_init( ).
       view_display( ).
 
-    ELSEIF client->check_on_nav_back( ).
+    ELSEIF client->check_on_nav_back( ) IS NOT INITIAL.
 
       " true only when an app this one called has just handed the screen
       " back - the moment to pick its result up. It implies
@@ -52,12 +52,12 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
       on_nav_back( ).
       view_display( ).
 
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
 
       " every other arrival: a browser Back/Forward restore, an app state
       view_display( ).
 
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -66,7 +66,10 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA form TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
         )->ele( n = `View` ns = `mvc`
             )->a( n = `displayBlock` v = `true`
             )->a( n = `height`       v = `100%`
@@ -74,7 +77,7 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
             )->a( n = `xmlns:mvc`    v = `sap.ui.core.mvc`
             )->a( n = `xmlns:form`   v = `sap.ui.layout.form` ).
 
-    DATA(page) = view->ele( `Shell`
+    page = view->ele( `Shell`
         )->ele( `Page`
             )->a( n = `title`          v = `abap2UI5 - Navigation - Tag a Call (get_nav_tag, check_on_nav_back)`
             )->a( n = `showNavButton`  b = client->check_app_prev_stack( )
@@ -89,7 +92,7 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
 
-    DATA(form) = page->ele( n = `SimpleForm` ns = `form`
+    form = page->ele( n = `SimpleForm` ns = `form`
         )->a( n = `title`    v = `Order items`
         )->a( n = `editable` b = abap_true
         )->ele( n = `content` ns = `form` ).
@@ -144,7 +147,8 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
 
   METHOD on_event.
 
-    DATA(event) = client->get_event( ).
+    DATA event TYPE string.
+    event = client->get_event( ).
 
     CASE event.
       WHEN `EDIT_MAIN`.
@@ -160,7 +164,7 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
     " exactly that - true from the moment main( ) has called nav_app_call( )
     " or nav_app_leave( ), so nothing is prepared for a screen that is
     " about to be given away
-    IF client->check_nav_pending( ).
+    IF client->check_nav_pending( ) IS NOT INITIAL.
       last_event = |{ event } - the screen goes to the editor|.
     ELSE.
       last_event = |{ event } - this app keeps the screen|.
@@ -173,8 +177,12 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
 
     " the editor is the same class for both items - the tag this app gave
     " its nav_app_call( ) says which of the two calls is coming back
-    DATA(tag) = client->get_nav_tag( ).
-    DATA(event) = client->get_event( ).
+    DATA tag TYPE string.
+    DATA event TYPE string.
+    DATA temp1 TYPE REF TO z2ui5_cl_smp_app_489.
+    DATA editor LIKE temp1.
+    tag = client->get_nav_tag( ).
+    event = client->get_event( ).
 
     IF event IS INITIAL.
       last_return = |tag { tag }, left without an event|.
@@ -187,7 +195,8 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
     ENDIF.
 
     " on this round-trip get_app_prev( ) is the instance that just left
-    DATA(editor) = CAST z2ui5_cl_smp_app_489( client->get_app_prev( ) ).
+    temp1 ?= client->get_app_prev( ).
+    editor = temp1.
 
     CASE tag.
       WHEN `MAIN`.
@@ -202,7 +211,8 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
   METHOD editor_call.
 
     " the editor starts with the item it is called for ...
-    DATA(editor) = NEW z2ui5_cl_smp_app_489( ).
+    DATA editor TYPE REF TO z2ui5_cl_smp_app_489.
+    CREATE OBJECT editor TYPE z2ui5_cl_smp_app_489.
     editor->s_result = s_item.
 
     " ... and the tag comes back with the screen. It is stored in THIS
@@ -214,8 +224,12 @@ CLASS z2ui5_cl_smp_app_551 IMPLEMENTATION.
 
   METHOD model_init.
 
-    s_main      = VALUE #( product = `Notebook Basic 15` quantity = `2` ).
-    s_spare     = VALUE #( product = `Power Adapter` quantity = `1` ).
+    CLEAR s_main.
+    s_main-product = `Notebook Basic 15`.
+    s_main-quantity = `2`.
+    CLEAR s_spare.
+    s_spare-product = `Power Adapter`.
+    s_spare-quantity = `1`.
     last_return = `nothing returned yet`.
 
   ENDMETHOD.
