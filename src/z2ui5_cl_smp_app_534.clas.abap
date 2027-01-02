@@ -20,12 +20,15 @@ CLASS z2ui5_cl_smp_app_534 IMPLEMENTATION.
 
     IF client->check_on_navigated( ).
 
+      " afterClose: Escape closes the dialog in the browser alone - without the
+      " event this app stays the current one and the caller's page is dead
       DATA(popup) = z2ui5_cl_ui5_view_builder=>factory( ).
       DATA(dialog) = popup->ele( n = `FragmentDefinition` ns = `core`
           )->a( n = `xmlns`      v = `sap.m`
           )->a( n = `xmlns:core` v = `sap.ui.core`
           )->ele( `Dialog`
-              )->a( n = `title` v = `A popup-as-app` ).
+              )->a( n = `title`      v = `A popup-as-app`
+              )->a( n = `afterClose` v = client->_event( `CLOSE` ) ).
       dialog->tag( `Text`
           )->a( n = `text`  v = `This app shows a dialog and nothing else. Close it: the page behind it comes back ` &&
                               `without a transition - it never left.`

@@ -34,8 +34,12 @@ could not reach:
 
 | Flow | What it holds |
 |---|---|
+| `z2ui5_cl_smp_app_012` | Escape on a dialog brings the page back, in the app itself and from the sub-app `z2ui5_cl_smp_app_020` |
 | `z2ui5_cl_smp_app_024` | the four ways to call `z2ui5_cl_smp_app_025`, its two views, `get_app_prev( )` and the way back with an event |
 | `z2ui5_cl_smp_app_104` | both embedded sub-apps render when their row is selected and answer their own event |
+| `z2ui5_cl_smp_app_160` | the numeric columns sort by the field they show |
+| `z2ui5_cl_smp_app_170` | a dialog opened again shows the page of the tab that was kept |
+| `z2ui5_cl_smp_app_279` | typed but not submitted text asks before leaving |
 | `z2ui5_cl_smp_app_504` | a refused quantity in the nested table is reported on Save and marked on its cell |
 
 ## What is expected to fail
