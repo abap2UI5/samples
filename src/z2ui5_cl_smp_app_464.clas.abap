@@ -46,10 +46,10 @@ CLASS z2ui5_cl_smp_app_464 IMPLEMENTATION.
             )->a( n = `navButtonPress` v = client->_event_nav_app_leave( ) ).
 
     page->tag( `MessageStrip`
-        )->a( n = `text`     v = `Trigger an unexpected error. The client shows a popup "An unexpected error ` &&
-                   `occurred" with two buttons: Details jumps into the DebugTool's Error tab (full ` &&
-                   `error text plus Retry/Refresh/Logout), Restart reloads the app. Open the ` &&
-                   `DebugTool any time with Ctrl+F12.`
+        )->a( n = `text`     v = `Trigger an unexpected error. The client shows a popup "Application Error" with ` &&
+                   `three buttons: Details opens the developer tools on Problems, Error (the full ` &&
+                   `error text), Copy puts that text on the clipboard, Restart starts the app again. ` &&
+                   `Open the developer tools any time with Ctrl+F12.`
         )->a( n = `type`     v = `Warning`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
