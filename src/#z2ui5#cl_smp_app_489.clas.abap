@@ -1,8 +1,9 @@
 "! Input page called by z2ui5_cl_smp_app_488. It returns to its caller with
 "! client->nav_app_leave( event = ... r_data = ... ) - handing back an event
 "! name and the entered data without knowing which app called it (no
-"! get_app_prev( ), no cast to the caller's class). This app is a hidden
-"! helper (never listed on its own in the overview).
+"! get_app_prev( ), no cast to the caller's class). z2ui5_cl_smp_app_549 and
+"! z2ui5_cl_smp_app_551 call it as well, as the "other app" they need. This
+"! app is a hidden helper (never listed on its own in the overview).
 CLASS /z2ui5/cl_smp_app_489 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -31,9 +32,13 @@ CLASS /z2ui5/cl_smp_app_489 IMPLEMENTATION.
 
     IF client->check_on_init( ) IS NOT INITIAL.
 
-      CLEAR s_result.
-      s_result-product = `Notebook Basic 15`.
-      s_result-quantity = `2`.
+      " a caller may hand over the data to edit before the call
+      " (z2ui5_cl_smp_app_551 does); without it the app starts on an example
+      IF s_result IS INITIAL.
+        CLEAR s_result.
+        s_result-product = `Notebook Basic 15`.
+        s_result-quantity = `2`.
+      ENDIF.
 
       view_display( ).
 

@@ -1,5 +1,5 @@
 " @keywords overview launchpad catalogue index all samples search start tiles
-" @summary Every sample in this repository as a searchable list, grouped along the learning path - the app the other 135 are reached from.
+" @summary Every sample in this repository as a searchable list, grouped along the learning path - the app the other 145 are reached from.
 CLASS /z2ui5/cl_smp_app_000 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -905,6 +905,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     INSERT temp14 INTO TABLE temp13.
     temp14-group = `Get your data on screen`.
     temp14-header = `Binding`.
+    temp14-sub = `Literal Text Beside a Binding (escape_literal)`.
+    temp14-keywords = `literal text escape curly brace user input title mixed binding escape_literal`.
+    temp14-intro = ``.
+    temp14-path = `src`.
+    temp14-app = `cl_smp_app_558`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-group = `Get your data on screen`.
+    temp14-header = `Binding`.
     temp14-sub = `Model setSizeLimit for Large Tables (A)`.
     temp14-keywords = `combobox jsonmodel size limit large itab 100 entries set_size_limit`.
     temp14-intro = ``.
@@ -1249,6 +1257,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     INSERT temp18 INTO TABLE temp17.
     temp18-group = `Talk to the user`.
     temp18-header = `Event`.
+    temp18-sub = `Debounce a Per-Keystroke Wire (debounce_ms)`.
+    temp18-keywords = `livechange keystroke typing delay pause throttle search roundtrip debounce_ms check_queue_last s_ctrl`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_555`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
     temp18-sub = `Expressions, Formatters and Literals in t_arg`.
     temp18-keywords = `argument expression formatter object literal row context t_arg require`.
     temp18-intro = ``.
@@ -1304,6 +1320,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     temp18-app = `cl_smp_app_505`.
     INSERT temp18 INTO TABLE temp17.
     temp18-group = `Talk to the user`.
+    temp18-header = `Event`.
+    temp18-sub = `Read a Control in Another View Slot (slotValue) (A)`.
+    temp18-keywords = `slot dialog control value getter id unbound textpath slotvalue slotbyid popup_display popup_close`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_559`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
     temp18-header = `Menu`.
     temp18-sub = `Full Path of the Selected Item (A)`.
     temp18-keywords = `menuitem nested submenu textpath controller path control_global`.
@@ -1354,7 +1378,7 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     temp18-group = `Talk to the user`.
     temp18-header = `Message`.
     temp18-sub = `MessageBox, Types and Custom Actions`.
-    temp18-keywords = `confirm warning error success information dialog action onclose message_box_display`.
+    temp18-keywords = `confirm warning error success information dialog action icon onclose message_box_display`.
     temp18-intro = ``.
     temp18-path = `src`.
     temp18-app = `cl_smp_app_382`.
@@ -1374,6 +1398,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     temp18-intro = ``.
     temp18-path = `src`.
     temp18-app = `cl_smp_app_381`.
+    INSERT temp18 INTO TABLE temp17.
+    temp18-group = `Talk to the user`.
+    temp18-header = `Message`.
+    temp18-sub = `MessageToast, Duration and Close Event`.
+    temp18-keywords = `toast notification saved confirm duration milliseconds onclose closed event message_toast_display`.
+    temp18-intro = ``.
+    temp18-path = `src`.
+    temp18-app = `cl_smp_app_557`.
     INSERT temp18 INTO TABLE temp17.
     temp18-group = `Talk to the user`.
     temp18-header = `Message`.
@@ -1502,7 +1534,7 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     temp20-group = `Move through the app`.
     temp20-header = `Focus`.
     temp20-sub = `Set Focus and Select Text in an Input (A)`.
-    temp20-keywords = `cursor set_focus selection position textfield`.
+    temp20-keywords = `cursor set_focus selection position textfield s_focus read back enter`.
     temp20-intro = ``.
     temp20-path = `src`.
     temp20-app = `cl_smp_app_133`.
@@ -1557,6 +1589,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     INSERT temp20 INTO TABLE temp19.
     temp20-group = `Move through the app`.
     temp20-header = `Navigation`.
+    temp20-sub = `Messages Across a Navigation (keep_messages)`.
+    temp20-keywords = `toast message lost dropped survive saved confirmation keep_messages get_app_prev nav_app_call`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_552`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
     temp20-sub = `Page Transitions (view_display transition) (A)`.
     temp20-keywords = `transition animation slide fade flip navcontainer transition_back nav_app_leave nav_app_call hash_routing`.
     temp20-intro = ``.
@@ -1570,6 +1610,22 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     temp20-intro = ``.
     temp20-path = `src`.
     temp20-app = `cl_smp_app_488`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
+    temp20-sub = `Return Several Levels Up (get_app)`.
+    temp20-keywords = `stack level draft id wizard jump several s_draft get_app get_app_prev nav_app_leave nav_app_call check_on_nav_back`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_554`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Navigation`.
+    temp20-sub = `Tag a Call (get_nav_tag, check_on_nav_back)`.
+    temp20-keywords = `tag purpose return result caller editor get_nav_tag check_on_nav_back check_nav_pending get_app_prev nav_app_call`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_551`.
     INSERT temp20 INTO TABLE temp19.
     temp20-group = `Move through the app`.
     temp20-header = `Navigation`.
@@ -1637,6 +1693,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     INSERT temp20 INTO TABLE temp19.
     temp20-group = `Move through the app`.
     temp20-header = `Timer`.
+    temp20-sub = `Declared Timer (timer_set, timer_stop)`.
+    temp20-keywords = `polling interval auto refresh repeating tick timer_set timer_stop no_busy nav_app_call`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_549`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Timer`.
     temp20-sub = `Progress Indicator during a Backend Call (A)`.
     temp20-keywords = `progressindicator busy wait long running backend start_timer _bind_path`.
     temp20-intro = ``.
@@ -1650,6 +1714,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     temp20-intro = ``.
     temp20-path = `src`.
     temp20-app = `cl_smp_app_028`.
+    INSERT temp20 INTO TABLE temp19.
+    temp20-group = `Move through the app`.
+    temp20-header = `Timer`.
+    temp20-sub = `Repeating Timer and stop_timer (A)`.
+    temp20-keywords = `stopwatch repeat interval poll cancel pause follow_up_action start_timer stop_timer`.
+    temp20-intro = ``.
+    temp20-path = `src`.
+    temp20-app = `cl_smp_app_550`.
     INSERT temp20 INTO TABLE temp19.
     result = temp19.
 
@@ -1750,6 +1822,14 @@ CLASS /z2ui5/cl_smp_app_000 IMPLEMENTATION.
     temp22-intro = ``.
     temp22-path = `src`.
     temp22-app = `cl_smp_app_448`.
+    INSERT temp22 INTO TABLE temp21.
+    temp22-group = `Reach outside the view`.
+    temp22-header = `Control Behaviour`.
+    temp22-sub = `HTML Page with sapevent Links (C)`.
+    temp22-keywords = `html iframe document report page sapevent link form post cl_gui_html_viewer htmlframe custom control`.
+    temp22-intro = ``.
+    temp22-path = `src`.
+    temp22-app = `cl_smp_app_556`.
     INSERT temp22 INTO TABLE temp21.
     temp22-group = `Reach outside the view`.
     temp22-header = `Control Behaviour`.
