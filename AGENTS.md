@@ -1810,19 +1810,19 @@ ENDCLASS.
 
 ## 11a. What the catalogue owes the framework — the coverage audit
 
-**All of `z2ui5_if_client` but seven symbols is demonstrated by a sample
-somewhere in the three sample repositories.** Measured 2026-11-30
-against the framework at abap2UI5 `804caaa` and the ABAP **source** of all
-three checkouts — this repository, `samples-stack` and `samples-controls` —
-not against a catalogue and not against this `src/` alone. The surfaces
-counted are the constants of `cs_event`, the methods of the interface, the
-components of `ty_s_event_control` and the parameters of `_bind( )`.
+**Every symbol of `z2ui5_if_client` is demonstrated by a sample somewhere in
+the three sample repositories.** Measured 2027-01-01 against the framework at
+abap2UI5 `8eb9616` and the ABAP **source** of all three checkouts — this
+repository, `samples-stack` and `samples-controls` — not against a catalogue
+and not against this `src/` alone. The surfaces counted are the constants of
+`cs_event`, the methods of the interface, the components of
+`ty_s_event_control` and the parameters of `_bind( )`.
 
 | Surface | Total | Without a sample anywhere |
 |---|---:|---:|
-| `cs_event-*` | 37 | 1 |
-| `z2ui5_if_client` methods | 40 | 6 |
-| `ty_s_event_control` components | 5 | **0** |
+| `cs_event-*` | 38 | **0** |
+| `z2ui5_if_client` methods | 39 | **0** |
+| `ty_s_event_control` components | 6 | **0** |
 | `_bind( )` parameters | 8 | **0** |
 
 **Nothing in the interface is obsolete any more.** The 2026-09-22 measurement
@@ -1831,16 +1831,41 @@ found nine symbols without a sample and all nine obsolete — the five
 `custom_mapper` / `custom_filter` parameters of `_bind( )`. abap2UI5 has since
 removed every one of them, `_event_client( )` last on 2026-11-28.
 
-**The seven without a sample now are live API, not obsolete API** — gaps this
-catalogue owes, each a candidate for a sample in whichever repository fits:
+**The 2026-11-30 measurement left seven live symbols without a sample, and the
+framework added an eighth on 2026-12-21.** Each has its sample now:
 
-- the declared timer `timer_set( )` / `timer_stop( )` and the imperative
-  `cs_event-stop_timer`;
-- the navigation queries `check_nav_pending( )`, `get_nav_tag( )` and
-  `check_on_nav_back( )`;
-- `get_app( )` — the running app itself, or the instance behind a draft id;
-  `get_app_prev( )`, which every caller/called sample uses, covers the common
-  case.
+| Symbol | Sample |
+|---|---|
+| `timer_set( )`, `timer_stop( )` | `Z2UI5_CL_SMP_APP_549` |
+| `cs_event-stop_timer` (and the repeating `start_timer`) | `Z2UI5_CL_SMP_APP_550` |
+| `check_nav_pending( )`, `get_nav_tag( )`, `check_on_nav_back( )` | `Z2UI5_CL_SMP_APP_551` |
+| `get_app( )` — the instance behind a draft id | `Z2UI5_CL_SMP_APP_554` |
+| `ty_s_event_control-debounce_ms` | `Z2UI5_CL_SMP_APP_555` |
+
+The same run looked one level below the four surfaces — at parameters, at the
+fields of `client->get( )`, at the view builder, the custom controls and the
+`$controller` helpers of an event argument — and closed what it found there:
+`keep_messages` of `nav_app_call( )` / `nav_app_leave( )`
+(`Z2UI5_CL_SMP_APP_552`), the `z2ui5.cc.HTMLFrame` control
+(`Z2UI5_CL_SMP_APP_556`), `onclose` of `message_toast_display( )`
+(`Z2UI5_CL_SMP_APP_557`), `z2ui5_cl_ui5_view_builder=>escape_literal( )`
+(`Z2UI5_CL_SMP_APP_558`), `$controller.slotValue( )` / `slotById( )`
+(`Z2UI5_CL_SMP_APP_559`), `icon` of `message_box_display( )`
+(`Z2UI5_CL_SMP_APP_382`), the selection in `s_focus`
+(`Z2UI5_CL_SMP_APP_133`) and the draft ids in `s_draft`
+(`Z2UI5_CL_SMP_APP_554`).
+
+**Left without a sample on purpose**, below the four surfaces:
+
+- `s_scroll` of the nest, nest2, popup and popover slots — the same three
+  fields `Z2UI5_CL_SMP_APP_362` reads for the main view, one slot over;
+- the method form `app_state_set_active( abap_false )` —
+  `Z2UI5_CL_SMP_APP_498` switches the URL tracking off through the event form;
+- `z2ui5_if_app~id_draft` / `id_app` — written by the framework, nothing an
+  app reads to do something;
+- the custom controls `ExcelBridge` and `NativeBridgeScan` — marked obsolete
+  in their sources (moved to abap2UI5-addons/custom-controls), see the rule
+  below.
 
 `cs_event-z2ui5` stood in the table too, as the one constant without a
 sample: the legacy escape hatch in the interface's own "obsolet" block.
@@ -1868,7 +1893,11 @@ Not counted, because no sample repository can carry them: the two methods of
 shipping one would take the exit over for everybody who pulls the repository)
 and the ICF entry points of `z2ui5_cl_ui5_http_handler` (`run`,
 `factory_cloud`, `_http_get` / `_http_post`, …), which a customer wires into a
-handler class rather than an app.
+handler class rather than an app. The same goes for `z2ui5_if_ui5_monitor` —
+found by name like the exit, so a sample shipping one would monitor every
+installation that pulls the repository — and for `z2ui5_cl_ui5_headless`,
+which plays the browser's side of a roundtrip from a test or a job, not from
+inside an app.
 
 ### Count against all THREE repositories, from source
 

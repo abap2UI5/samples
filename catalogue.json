@@ -62,7 +62,7 @@
   }
  ],
  "counts": {
-  "samples": 135,
+  "samples": 145,
   "categories": 25,
   "stages": 6
  },
@@ -392,6 +392,29 @@
    "docs": [
     "https://abap2ui5.github.io/docs/cookbook/model/expression_binding"
    ]
+  },
+  {
+   "class": "z2ui5_cl_smp_app_558",
+   "file": "src/z2ui5_cl_smp_app_558.clas.abap",
+   "category": "Binding",
+   "stage": "data",
+   "title": "Binding",
+   "description": "Literal Text Beside a Binding (escape_literal)",
+   "summary": "Text a user typed may contain a curly brace, which UI5 would read as a binding. a( t = ... ) renders a whole value literally; escape_literal( ) escapes just the text part where one attribute mixes it with a binding.",
+   "keywords": [
+    "literal",
+    "text",
+    "escape",
+    "curly",
+    "brace",
+    "user",
+    "input",
+    "title",
+    "mixed",
+    "binding",
+    "escape_literal"
+   ],
+   "docs": []
   },
   {
    "class": "z2ui5_cl_smp_app_071",
@@ -809,6 +832,31 @@
    ]
   },
   {
+   "class": "z2ui5_cl_smp_app_556",
+   "file": "src/z2ui5_cl_smp_app_556.clas.abap",
+   "category": "Control Behaviour",
+   "stage": "beyond",
+   "title": "Control Behaviour",
+   "description": "HTML Page with sapevent Links (C)",
+   "summary": "A complete HTML page the app writes itself, shown in a frame beside the UI5 controls - and its sapevent: links and form talking back to the app as ordinary backend events, the way cl_gui_html_viewer does in the SAP GUI.",
+   "keywords": [
+    "html",
+    "iframe",
+    "document",
+    "report",
+    "page",
+    "sapevent",
+    "link",
+    "form",
+    "post",
+    "cl_gui_html_viewer",
+    "htmlframe",
+    "custom",
+    "control"
+   ],
+   "docs": []
+  },
+  {
    "class": "z2ui5_cl_smp_app_513",
    "file": "src/z2ui5_cl_smp_app_513.clas.abap",
    "category": "Control Behaviour",
@@ -1201,6 +1249,29 @@
    "docs": []
   },
   {
+   "class": "z2ui5_cl_smp_app_555",
+   "file": "src/z2ui5_cl_smp_app_555.clas.abap",
+   "category": "Event",
+   "stage": "talk",
+   "title": "Event",
+   "description": "Debounce a Per-Keystroke Wire (debounce_ms)",
+   "summary": "Two liveChange wires side by side: the one with check_queue_last alone sends a round-trip for almost every keystroke, the one with debounce_ms waits until the typing has paused and sends one - the backend ends on the same value either way.",
+   "keywords": [
+    "livechange",
+    "keystroke",
+    "typing",
+    "delay",
+    "pause",
+    "throttle",
+    "search",
+    "roundtrip",
+    "debounce_ms",
+    "check_queue_last",
+    "s_ctrl"
+   ],
+   "docs": []
+  },
+  {
    "class": "z2ui5_cl_smp_app_537",
    "file": "src/z2ui5_cl_smp_app_537.clas.abap",
    "category": "Event",
@@ -1356,6 +1427,30 @@
    "docs": []
   },
   {
+   "class": "z2ui5_cl_smp_app_559",
+   "file": "src/z2ui5_cl_smp_app_559.clas.abap",
+   "category": "Event",
+   "stage": "talk",
+   "title": "Event",
+   "description": "Read a Control in Another View Slot (slotValue) (A)",
+   "summary": "A button in a dialog reads a control of the main view: an id is local to the view it was written in, so $controller.slotValue( ) names the view slot, the id and a getter, and the value travels as an event argument.",
+   "keywords": [
+    "slot",
+    "dialog",
+    "control",
+    "value",
+    "getter",
+    "id",
+    "unbound",
+    "textpath",
+    "slotvalue",
+    "slotbyid",
+    "popup_display",
+    "popup_close"
+   ],
+   "docs": []
+  },
+  {
    "class": "z2ui5_cl_smp_app_186",
    "file": "src/z2ui5_cl_smp_app_186.clas.abap",
    "category": "File",
@@ -1489,13 +1584,17 @@
    "stage": "move",
    "title": "Focus",
    "description": "Set Focus and Select Text in an Input (A)",
-   "summary": "Sets the focus into an Input and selects its text, so the next keystroke overwrites rather than appends.",
+   "summary": "Sets the focus into an Input and selects its text, so the next keystroke overwrites rather than appends - and reads back where the cursor stands.",
    "keywords": [
     "cursor",
     "set_focus",
     "selection",
     "position",
-    "textfield"
+    "textfield",
+    "s_focus",
+    "read",
+    "back",
+    "enter"
    ],
    "docs": [
     "https://abap2ui5.github.io/docs/cookbook/browser_interaction/focus"
@@ -2112,7 +2211,7 @@
    "stage": "talk",
    "title": "Message",
    "description": "MessageBox, Types and Custom Actions",
-   "summary": "Every MessageBox type - confirm, warning, error, success, information - and what a custom action button changes about the answer.",
+   "summary": "Every MessageBox type - confirm, warning, error, success, information - and what a custom action button changes about the answer, with an icon of its own.",
    "keywords": [
     "confirm",
     "warning",
@@ -2121,6 +2220,7 @@
     "information",
     "dialog",
     "action",
+    "icon",
     "onclose",
     "message_box_display"
    ],
@@ -2179,6 +2279,28 @@
    "docs": [
     "https://abap2ui5.github.io/docs/cookbook/translation_messages/message"
    ]
+  },
+  {
+   "class": "z2ui5_cl_smp_app_557",
+   "file": "src/z2ui5_cl_smp_app_557.clas.abap",
+   "category": "Message",
+   "stage": "talk",
+   "title": "Message",
+   "description": "MessageToast, Duration and Close Event",
+   "summary": "The three parameters of message_toast_display( ): the text, how long the toast stays, and onclose - a backend event raised when the toast has gone, with or without the user.",
+   "keywords": [
+    "toast",
+    "notification",
+    "saved",
+    "confirm",
+    "duration",
+    "milliseconds",
+    "onclose",
+    "closed",
+    "event",
+    "message_toast_display"
+   ],
+   "docs": []
   },
   {
    "class": "z2ui5_cl_smp_app_452",
@@ -2249,6 +2371,28 @@
    ]
   },
   {
+   "class": "z2ui5_cl_smp_app_552",
+   "file": "src/z2ui5_cl_smp_app_552.clas.abap",
+   "category": "Navigation",
+   "stage": "move",
+   "title": "Navigation",
+   "description": "Messages Across a Navigation (keep_messages)",
+   "summary": "A toast queued in the round-trip that navigates is dropped with the screen it belonged to. keep_messages = abap_true on nav_app_call( ) or nav_app_leave( ) carries it over, so \"Note saved.\" survives the return to the list.",
+   "keywords": [
+    "toast",
+    "message",
+    "lost",
+    "dropped",
+    "survive",
+    "saved",
+    "confirmation",
+    "keep_messages",
+    "get_app_prev",
+    "nav_app_call"
+   ],
+   "docs": []
+  },
+  {
    "class": "z2ui5_cl_smp_app_531",
    "file": "src/z2ui5_cl_smp_app_531.clas.abap",
    "category": "Navigation",
@@ -2291,6 +2435,54 @@
    "docs": [
     "https://abap2ui5.github.io/docs/cookbook/event_navigation/navigation/inner_app"
    ]
+  },
+  {
+   "class": "z2ui5_cl_smp_app_554",
+   "file": "src/z2ui5_cl_smp_app_554.clas.abap",
+   "category": "Navigation",
+   "stage": "move",
+   "title": "Navigation",
+   "description": "Return Several Levels Up (get_app)",
+   "summary": "Pages calling each other level by level, and one press that returns several levels at once: nav_app_leave( client->get_app( id ) ) loads the first page from the draft it was saved in - with the draft ids of client->get( )-s_draft on screen.",
+   "keywords": [
+    "stack",
+    "level",
+    "draft",
+    "id",
+    "wizard",
+    "jump",
+    "several",
+    "s_draft",
+    "get_app",
+    "get_app_prev",
+    "nav_app_leave",
+    "nav_app_call",
+    "check_on_nav_back"
+   ],
+   "docs": []
+  },
+  {
+   "class": "z2ui5_cl_smp_app_551",
+   "file": "src/z2ui5_cl_smp_app_551.clas.abap",
+   "category": "Navigation",
+   "stage": "move",
+   "title": "Navigation",
+   "description": "Tag a Call (get_nav_tag, check_on_nav_back)",
+   "summary": "One editor app called for two purposes: nav_app_call( tag = ... ) names why, and on the way back check_on_nav_back( ) and get_nav_tag( ) say which item the result belongs to. check_nav_pending( ) tells a round-trip that gives the screen away.",
+   "keywords": [
+    "tag",
+    "purpose",
+    "return",
+    "result",
+    "caller",
+    "editor",
+    "get_nav_tag",
+    "check_on_nav_back",
+    "check_nav_pending",
+    "get_app_prev",
+    "nav_app_call"
+   ],
+   "docs": []
   },
   {
    "class": "z2ui5_cl_smp_app_464",
@@ -3045,6 +3237,28 @@
    ]
   },
   {
+   "class": "z2ui5_cl_smp_app_549",
+   "file": "src/z2ui5_cl_smp_app_549.clas.abap",
+   "category": "Timer",
+   "stage": "move",
+   "title": "Timer",
+   "description": "Declared Timer (timer_set, timer_stop)",
+   "summary": "The timer as a declaration: timer_set( ) names the event and the interval once, the framework keeps it ticking while the app has the screen, stops it while a called app is up and arms it again on the way back; timer_stop( ) ends it.",
+   "keywords": [
+    "polling",
+    "interval",
+    "auto",
+    "refresh",
+    "repeating",
+    "tick",
+    "timer_set",
+    "timer_stop",
+    "no_busy",
+    "nav_app_call"
+   ],
+   "docs": []
+  },
+  {
    "class": "z2ui5_cl_smp_app_064",
    "file": "src/z2ui5_cl_smp_app_064.clas.abap",
    "category": "Timer",
@@ -3086,6 +3300,27 @@
    "docs": [
     "https://abap2ui5.github.io/docs/cookbook/browser_interaction/timer"
    ]
+  },
+  {
+   "class": "z2ui5_cl_smp_app_550",
+   "file": "src/z2ui5_cl_smp_app_550.clas.abap",
+   "category": "Timer",
+   "stage": "move",
+   "title": "Timer",
+   "description": "Repeating Timer and stop_timer (A)",
+   "summary": "A timer armed once that repeats by itself - the fourth t_arg of start_timer - and the two ways stop_timer ends it: queued from a handler, and wired to a press, where it stops the timer in the browser without a round-trip.",
+   "keywords": [
+    "stopwatch",
+    "repeat",
+    "interval",
+    "poll",
+    "cancel",
+    "pause",
+    "follow_up_action",
+    "start_timer",
+    "stop_timer"
+   ],
+   "docs": []
   },
   {
    "class": "z2ui5_cl_smp_app_461",

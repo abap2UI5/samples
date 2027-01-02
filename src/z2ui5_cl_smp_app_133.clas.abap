@@ -1,5 +1,5 @@
-" @keywords cursor set_focus selection position textfield
-" @summary Sets the focus into an Input and selects its text, so the next keystroke overwrites rather than appends.
+" @keywords cursor set_focus selection position textfield s_focus read back enter
+" @summary Sets the focus into an Input and selects its text, so the next keystroke overwrites rather than appends - and reads back where the cursor stands.
 " @docs https://abap2ui5.github.io/docs/cookbook/browser_interaction/focus
 CLASS z2ui5_cl_smp_app_133 DEFINITION PUBLIC.
 
@@ -10,6 +10,7 @@ CLASS z2ui5_cl_smp_app_133 DEFINITION PUBLIC.
     DATA field_02 TYPE string.
     DATA selstart TYPE string.
     DATA selend   TYPE string.
+    DATA reported TYPE string.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -42,6 +43,15 @@ CLASS z2ui5_cl_smp_app_133 IMPLEMENTATION.
           val   = z2ui5_if_client=>cs_event-set_focus
           t_arg = VALUE #( ( client->get_event( ) ) ( selstart ) ( selend ) ) ).
       client->message_toast_display( |focus changed| ).
+
+    ELSEIF client->check_on_event( `ENTER` ).
+
+      " the other direction: every round-trip reports the focused control and
+      " the selection in it. Enter keeps the focus in the field, so this is
+      " where the cursor stands - start and end are equal without a selection
+      DATA(focus) = client->get( )-s_focus.
+      reported = |{ focus-id }: { focus-selection_start } to { focus-selection_end }|.
+
     ENDIF.
 
   ENDMETHOD.
@@ -66,7 +76,9 @@ CLASS z2ui5_cl_smp_app_133 IMPLEMENTATION.
     page->tag( `MessageStrip`
         )->a( n = `text`     v = `Press focus here beside a field: the set_focus front-end action moves the keyboard ` &&
                    `focus into that input and selects the characters between Selection start and Selection end ` &&
-                   `(0-based) - change the two positions and press again to move the selection.`
+                   `(0-based) - change the two positions and press again to move the selection. The way back: ` &&
+                   `click or select inside Field 1 or Field 2 and press Enter, and the backend shows the ` &&
+                   `position it read from the request.`
         )->a( n = `type`     v = `Information`
         )->a( n = `showIcon` b = abap_true
         )->a( n = `class`    v = `sapUiSmallMargin` ).
@@ -88,19 +100,26 @@ CLASS z2ui5_cl_smp_app_133 IMPLEMENTATION.
             )->tag( `Label`
                 )->a( n = `text` v = `Field 1`
             )->tag( `Input`
-                )->a( n = `id`    v = `BUTTON01`
-                )->a( n = `value` v = client->_bind( field_01 )
+                )->a( n = `id`     v = `BUTTON01`
+                )->a( n = `value`  v = client->_bind( field_01 )
+                )->a( n = `submit` v = client->_event( `ENTER` )
             )->tag( `Button`
                 )->a( n = `press` v = client->_event( `BUTTON01` )
                 )->a( n = `text`  v = `focus here`
             )->tag( `Label`
                 )->a( n = `text` v = `Field 2`
             )->tag( `Input`
-                )->a( n = `id`    v = `BUTTON02`
-                )->a( n = `value` v = client->_bind( field_02 )
+                )->a( n = `id`     v = `BUTTON02`
+                )->a( n = `value`  v = client->_bind( field_02 )
+                )->a( n = `submit` v = client->_event( `ENTER` )
             )->tag( `Button`
                 )->a( n = `press` v = client->_event( `BUTTON02` )
-                )->a( n = `text`  v = `focus here` ).
+                )->a( n = `text`  v = `focus here`
+            )->tag( `Label`
+                )->a( n = `text` v = `Cursor at the last Enter`
+            )->tag( `Input`
+                )->a( n = `enabled` b = abap_false
+                )->a( n = `value`   v = client->_bind( reported ) ).
 
     client->view_display( view->stringify( ) ).
 
